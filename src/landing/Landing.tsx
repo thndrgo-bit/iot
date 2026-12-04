@@ -1,94 +1,116 @@
 import { useState } from "react";
-import { NAV, HEADINGS, go, type PageId } from "../app/nav";
-import { OnlineBadge } from "../shared/ui";
+import { NAV, go, enterTarget } from "../app/nav";
+import { OnlineBadge, useNow } from "../shared/ui";
+import { useGps } from "../shared/gps/gps";
+import { useConnectivity } from "../shared/connectivity";
 import { setDemo } from "../shared/demo";
-import { ConnectedGear } from "./ConnectedGear";
+import { useSim, r } from "../legacy/sim";
+import { HudScene, Callout, useDevices, type GearId } from "./HudScene";
 
-/** Pages that are design concepts with simulated data (no real hardware behind them yet). */
-const CONCEPTS = new Set<PageId>(["twin", "ar", "hydration", "clothing", "rescue", "weather", "companion"]);
+const GPS_LABEL: Record<string, [string, string]> = {
+  fix: ["VERROUILLÉ", "ok"], searching: ["RECHERCHE", "warn"], lost: ["PERDU", "warn"],
+  denied: ["REFUSÉ", "bad"], unsupported: ["ABSENT", "bad"], error: ["ERREUR", "bad"], off: ["EN ATTENTE", "idle"]
+};
 
-const HOW = [
-  ["⛁", "Hors ligne d'abord", "L'application, vos trajets et la carte des ressources restent sur l'appareil. Tout se synchronise au retour du réseau, sans rien perdre."],
-  ["⌁", "Sac à dos ESP32", "Le sac peut fournir la position GPS à la place du téléphone, et les trajets s'exportent vers sa carte microSD (GPX, JSON)."],
-  ["✓", "Confiance communautaire", "Chaque ressource est confirmée ou signalée par d'autres explorateurs. Une eau n'est jamais déclarée potable : traitez-la toujours."],
-  ["◎", "Mode démo", "Une marche simulée et des ressources fictives pour tout essayer sans sortir. Chaque élément de démo est marqué DÉMO."]
-] as const;
+/** The boot read-out plays once per browser session (and never with reduced motion). */
+const BOOTED = "dg.booted";
+function firstBoot() {
+  try {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.getItem(BOOTED)) return false;
+    sessionStorage.setItem(BOOTED, "1");
+    return true;
+  } catch { return false; }
+}
+
+/** Heart-rate sparkline from the SmartBand history. */
+function Spark({ values }: { values: number[] }) {
+  const v = values.slice(-24), lo = Math.min(...v) - 2, hi = Math.max(...v) + 2;
+  const pts = v.map((y, i) => `${(i / (v.length - 1)) * 100},${30 - ((y - lo) / (hi - lo)) * 28}`).join(" ");
+  return <svg className="hud-spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points={pts} /></svg>;
+}
 
 export default function Landing() {
+  const [boot] = useState(firstBoot);
+  const [hot, setHot] = useState<GearId | null>(null);
   const [busy, setBusy] = useState(false);
-  const enter = () => go("overview");
+  const S = useSim();
+  const gps = useGps();
+  const conn = useConnectivity();
+  const now = useNow(1000);
+  const devices = useDevices();
+  const linked = devices.length;
+  const [gpsText, gpsTone] = GPS_LABEL[gps.status] ?? GPS_LABEL.off;
+  const enter = () => go(enterTarget());
   const demo = async () => { setBusy(true); try { await setDemo(true); go("explore"); } finally { setBusy(false); } };
+  const alert = S.alerts[0];
 
   return (
-    <div className="landing" data-testid="landing">
-      <header className="landing-top">
-        <div className="brand landing-brand"><div className="logo">◆</div><div><h1>DESERT GUARD <span>2040</span></h1><small>Votre compagnon intelligent dans le désert</small></div></div>
-        <div className="landing-top-right"><OnlineBadge /><button className="action" onClick={enter}>Entrer →</button></div>
+    <div className={"hud" + (boot ? " booting" : "")} data-testid="landing">
+      <div className="hud-grid" aria-hidden="true" />
+      <div className="hud-scan" aria-hidden="true" />
+      <span className="hud-corner tl" /><span className="hud-corner tr" /><span className="hud-corner bl" /><span className="hud-corner br" />
+
+      {boot && (
+        <div className="hud-boot" aria-hidden="true">
+          <p>DESERT GUARD 2040 · SÉQUENCE DE DÉMARRAGE</p>
+          {devices.map((d, i) => <p key={d.id} style={{ animationDelay: `${0.25 + i * 0.22}s` }}>&gt; Connexion {d.name} [{d.code}] … <b>OK</b></p>)}
+          <p style={{ animationDelay: "1.45s" }}>&gt; <b>SYSTÈME PRÊT</b></p>
+        </div>
+      )}
+
+      <header className="hud-top hud-reveal">
+        <div className="hud-brand"><span className="logo">◆</span><div><h1>DESERT GUARD <span>2040</span></h1><small>Système d'assistance pour explorateurs</small></div></div>
+        <div className="hud-status">
+          <OnlineBadge />
+          <span className={"hud-chip " + gpsTone}>GPS · {gpsText}</span>
+          <span className={"hud-chip " + (conn.pending ? "warn" : "ok")}>SYNC · {conn.pending ? `${conn.pending} EN ATTENTE` : "À JOUR"}</span>
+          <span className="hud-clock">{new Date(now).toLocaleTimeString("fr-FR")}</span>
+          <button className="hud-btn small" onClick={enter}>ENTRER ▸</button>
+        </div>
       </header>
 
-      <section className="landing-hero">
-        <div className="landing-hero-inner">
-          <span className="landing-eyebrow">Système d'assistance pour explorateurs</span>
-          <h2>Votre compagnon intelligent <em>dans le désert</em></h2>
-          <p>Santé de l'explorateur, équipement, itinéraire et ressources vitales réunis dans un seul centre de contrôle. Enregistrez votre trajet, retrouvez votre point de départ avec TrailBack et partagez les points d'eau et les abris avec la communauté.</p>
-          <div className="landing-cta">
-            <button className="landing-btn primary" onClick={enter}>Entrer dans le centre de contrôle</button>
-            <button className="landing-btn ghost" onClick={demo} disabled={busy}>{busy ? "Préparation…" : "Essayer la démo"}</button>
-          </div>
-          <div className="landing-trust">
-            <span>● Fonctionne hors ligne</span><span>● GPS sans Internet</span><span>● Synchronisé au retour du réseau</span>
-          </div>
+      <main className="hud-main">
+        <div className="hud-col left hud-reveal">
+          <h2 className="hud-label">ÉQUIPEMENT PORTÉ</h2>
+          {devices.filter(d => d.side === "left").map(d => <Callout key={d.id} d={d} hot={hot} setHot={setHot} />)}
         </div>
-      </section>
 
-      <ConnectedGear />
-
-      <section className="landing-section">
-        <div className="landing-section-head">
-          <span className="landing-eyebrow">Modules</span>
-          <h3>Un écosystème connecté</h3>
-          <p>Chaque module ouvre directement sa page dans le centre de contrôle.</p>
+        <div className="hud-center">
+          <HudScene hot={hot} setHot={setHot} />
         </div>
-        <div className="landing-grid">
-          {NAV.map(([id, ico, label]) => id === "gps" ? (
-            <button key={id} className="landing-card featured" data-testid={"card-" + id} onClick={() => go(id)}>
-              <span className="landing-card-ico">{ico}</span>
-              <span className="landing-card-body">
-                <b>{label} <span className="pill gold">GPS réel</span></b>
-                <small>{HEADINGS[id][1]}</small>
-                <span className="landing-sub">
-                  <span><i>⚑</i><b>Explore</b> — enregistrement d'expédition hors ligne et retour TrailBack</span>
-                  <span><i>✦</i><b>LifeMap</b> — carte collaborative de l'eau, des abris, des secours et des dangers</span>
-                </span>
-              </span>
-            </button>
-          ) : (
-            <button key={id} className="landing-card" data-testid={"card-" + id} onClick={() => go(id)}>
-              <span className="landing-card-ico">{ico}</span>
-              <span className="landing-card-body">
-                <b>{label}{CONCEPTS.has(id) && <span className="pill">Concept</span>}</b>
-                <small>{HEADINGS[id][1]}</small>
-              </span>
+
+        <div className="hud-col right hud-reveal">
+          <section className="hud-panel">
+            <h2 className="hud-label">TÉLÉMÉTRIE</h2>
+            <div className="hud-tele"><span>♥</span><b>{r(S.heart)}</b><em>bpm</em><Spark values={S.heartHistory} /></div>
+          </section>
+          {devices.filter(d => d.side === "right").map(d => <Callout key={d.id} d={d} hot={hot} setHot={setHot} />)}
+          <section className="hud-panel">
+            <h2 className="hud-label">ENVIRONNEMENT</h2>
+            <div className="hud-env">
+              <span><em>Temp.</em><b>{r(S.env.temp)} °C</b></span><span><em>Vent</em><b>{r(S.env.wind)} km/h</b></span>
+              <span><em>UV</em><b>{S.env.uv}</b></span><span><em>Poussière</em><b>{S.env.dust}</b></span>
+            </div>
+            {alert && <p className={"hud-alert " + alert.type}>▲ {alert.title} · {alert.time}</p>}
+          </section>
+        </div>
+      </main>
+
+      <footer className="hud-bottom hud-reveal">
+        <p className="hud-cmd"><span>&gt; INITIALISATION TERMINÉE · {linked}/{linked} ÉQUIPEMENTS LIÉS · GPS {gpsText}</span><i className="hud-caret" /></p>
+        <div className="hud-actions">
+          <button className="hud-btn primary" onClick={enter}>Accéder au centre de contrôle</button>
+          <button className="hud-btn" onClick={demo} disabled={busy}>{busy ? "Préparation…" : "Mode démo"}</button>
+        </div>
+        <nav className="hud-modules" aria-label="Modules">
+          {NAV.map(([id, ico, label]) => (
+            <button key={id} className="hud-module" data-testid={"card-" + id} title={label} aria-label={label} onClick={() => go(id)}>
+              <span>{ico}</span><small>{label}</small>
             </button>
           ))}
-        </div>
-      </section>
-
-      <section className="landing-section landing-how">
-        <div className="landing-banner"><span className="landing-eyebrow">Conçu pour le terrain</span><h3>Pensé pour les zones sans réseau</h3></div>
-        <div className="landing-how-grid">
-          {HOW.map(([ico, title, text]) => (
-            <article key={title} className="landing-how-card"><span>{ico}</span><b>{title}</b><p>{text}</p></article>
-          ))}
-        </div>
-      </section>
-
-      <section className="landing-final">
-        <h3>Prêt pour l'expédition ?</h3>
-        <button className="landing-btn primary" onClick={enter}>Entrer dans le centre de contrôle</button>
-      </section>
-
-      <footer className="landing-footer">DESERT GUARD 2040 — prototype · données des capteurs simulées, sauf Explore et LifeMap (GPS réel)</footer>
+        </nav>
+        <p className="hud-foot">Prototype · valeurs des capteurs simulées, sauf Explore et LifeMap (GPS réel) · fonctionne hors ligne</p>
+      </footer>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { watchErrors, moveTo, north, waitSynced } from "./helpers";
+import { watchErrors, moveTo, north, waitSynced, skipLanding } from "./helpers";
+
+test.beforeEach(async ({ context }) => { await skipLanding(context); });
 
 test("expedition: start, record, pause, resume, reload, return, stop, history, export", async ({ page, context }) => {
   const errors = watchErrors(page);

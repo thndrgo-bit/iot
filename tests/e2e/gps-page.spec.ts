@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { moveTo, north } from "./helpers";
+import { moveTo, north, skipLanding } from "./helpers";
+
+test.beforeEach(async ({ context }) => { await skipLanding(context); });
 
 test("GPS & PathMemory AI page: recording works from the embedded Explore", async ({ page, context }) => {
   await moveTo(context, 33.42, 8.97);

@@ -1,9 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { watchErrors, waitSynced } from "./helpers";
+import { watchErrors, waitSynced, skipLanding } from "./helpers";
+
+test.beforeEach(async ({ context }) => { await skipLanding(context); });
 
 test("LifeMap: add offline, sync, confirm by another explorer, guards, report, filters", async ({ browser }) => {
   const opts = { permissions: ["geolocation"], geolocation: { latitude: 33.41, longitude: 8.96, accuracy: 5 } };
   const a = await browser.newContext(opts);
+  await skipLanding(a);
   const pa = await a.newPage();
   const errors = watchErrors(pa);
   await pa.goto("/#/lifemap");
@@ -43,6 +46,7 @@ test("LifeMap: add offline, sync, confirm by another explorer, guards, report, f
 
   // Second explorer confirms → COMMUNITY_CONFIRMED; second confirmation blocked
   const b = await browser.newContext(opts);
+  await skipLanding(b);
   const pb = await b.newPage();
   await pb.goto("/#/lifemap");
   await expect(pb.getByTestId("res-list")).toContainText("Puits E2E", { timeout: 20_000 });

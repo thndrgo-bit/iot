@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { watchErrors, openPage, enterDashboard } from "./helpers";
+import { watchErrors, openPage, enterDashboard, skipLanding } from "./helpers";
 
 const PAGES = ["overview", "health", "bag", "gps", "ai", "alerts", "twin", "ar", "hydration", "clothing", "rescue", "weather", "companion"];
 
@@ -63,6 +63,7 @@ test("no visible button lacks an action", async ({ page }) => {
 
 test("mobile layout (390 px) renders the new modules", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["geolocation"], geolocation: { latitude: 33.4, longitude: 8.95, accuracy: 5 } });
+  await skipLanding(ctx);
   const page = await ctx.newPage();
   await page.goto("/#/explore");
   await expect(page.getByTestId("btn-start")).toBeVisible();

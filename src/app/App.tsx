@@ -56,6 +56,7 @@ export default function App() {
         <aside className="sidebar">
           <button className="brand brand-home" title="Accueil" data-testid="brand-home" onClick={goLanding}><div className="logo">◆</div><div><h1>DESERT GUARD <span>2040</span></h1><small>Votre compagnon intelligent dans le désert</small></div></button>
           <nav className="nav">
+            <button className="nav-home" data-testid="nav-home" onClick={goLanding}><span className="ico">◆</span>Accueil</button>
             {NAV.map(([id, ico, label]) => <button key={id} className={page === id ? "active" : ""} data-page={id} onClick={() => go(id)}><span className="ico">{ico}</span>{label}</button>)}
           </nav>
           <div className="side-note"><strong>✦ PROTECTION INTELLIGENTE</strong><p>Les données sont simulées pour démontrer le fonctionnement du jumeau numérique. Explore et LifeMap utilisent le GPS réel, sauf en mode démo.</p></div>

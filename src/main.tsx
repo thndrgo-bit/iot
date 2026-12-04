@@ -23,6 +23,14 @@ if (demoStore.state.on) void setDemo(true);
 // GPS starts when Explore/LifeMap opens, or right away if an expedition is still recording.
 
 // Service worker: caches the app shell (and map tiles) so the app opens offline.
-if ("serviceWorker" in navigator) registerSW({ immediate: true });
+// A new build takes over and reloads the page on its own (autoUpdate); checking again whenever the
+// tab comes back to the foreground means a tab left open also picks up a new version.
+if ("serviceWorker" in navigator) registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) void reg.update(); });
+  }
+});
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

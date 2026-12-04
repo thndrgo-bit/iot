@@ -36,14 +36,29 @@ const fromHash = (): { page: PageId; section: string | null; landing: boolean } 
   return { page: id in HEADINGS ? id as PageId : "overview", section: null, landing: false };
 };
 
+// The landing page greets every new browser session, even when the address remembers a page (#/gps).
+// Once the explorer enters, reloads in that tab stay on the dashboard page they were on.
+const ENTERED = "dg.entered";
+const hasEntered = () => { try { return sessionStorage.getItem(ENTERED) === "1"; } catch { return true; } };
+const markEntered = () => { try { sessionStorage.setItem(ENTERED, "1"); } catch { /* storage disabled */ } };
+
+/** Where "Entrer" leads: the page or section in the address, else the overview. */
+export function enterTarget(): string {
+  const id = location.hash.replace(/^#\/?/, "");
+  return id in SECTIONS || id in HEADINGS ? id : "overview";
+}
+
 // Hash-based page state (#/gps) so a reload stays on the same page — no router dependency.
 // `section` asks the page to scroll to one of its parts; `seq` re-triggers it for repeat requests.
-export const navStore = createStore({ ...fromHash(), seq: 0 });
+const initial = fromHash();
+if (!initial.landing && !hasEntered()) initial.landing = true;
+export const navStore = createStore({ ...initial, seq: 0 });
 export const useNav = () => useStore(navStore);
 export function go(page: string) {
   const section = SECTIONS[page] ?? null;
   const target = section ? "gps" : page;
   if (!(target in HEADINGS)) return;
+  markEntered();
   const fromLanding = navStore.state.landing;
   Object.assign(navStore.state, { page: target as PageId, section, landing: false, seq: navStore.state.seq + 1 }); navStore.emit();
   // Leaving the landing page adds a history entry, so the browser's Back button returns to it.
@@ -55,6 +70,10 @@ export function goLanding() {
   history.pushState(null, "", "#/");
   window.scrollTo({ top: 0 });
 }
-const sync = () => { Object.assign(navStore.state, fromHash(), { seq: navStore.state.seq + 1 }); navStore.emit(); };
+const sync = () => {
+  const next = fromHash();
+  if (!next.landing) markEntered(); // typing a page address in the bar counts as entering
+  Object.assign(navStore.state, next, { seq: navStore.state.seq + 1 }); navStore.emit();
+};
 window.addEventListener("hashchange", sync);
 window.addEventListener("popstate", sync);

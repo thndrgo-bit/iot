@@ -8,18 +8,19 @@ test("landing page: shown at the root, module cards, logo, Back button, direct l
   await expect(landing).toBeVisible();
   await expect(page.locator(".sidebar")).toHaveCount(0);
   await expect(page).toHaveTitle("DESERT GUARD 2040 | Accueil");
-  await expect(landing.locator(".landing-card")).toHaveCount(13);
-  await expect(page.getByTestId("card-gps")).toContainText("Explore");
-  await expect(page.getByTestId("card-gps")).toContainText("LifeMap");
+  await expect(landing.locator(".hud-module")).toHaveCount(13);
+  await expect(page.getByTestId("connected-gear")).toBeVisible();
 
-  // Connected equipment: four devices with live values; a device card opens its page
-  const gear = page.getByTestId("connected-gear");
-  for (const id of ["band", "jacket", "bag", "robot"]) await expect(gear.getByTestId("gear-" + id)).toBeVisible();
-  await expect(gear.getByTestId("gear-band")).toContainText(/\d+ bpm/);
-  await expect(gear.getByTestId("gear-robot")).toContainText("Charge");
-  await gear.getByTestId("gear-band").hover();
-  await expect(gear.locator(".gear-part.hot")).toHaveCount(1);
-  await gear.getByTestId("gear-robot").click();
+  // HUD: five connected devices with live values; hovering lights the device, clicking opens its page
+  for (const id of ["glasses", "jacket", "band", "bag", "robot"]) await expect(page.getByTestId("gear-" + id)).toBeVisible();
+  await expect(page.getByTestId("gear-band")).toContainText(/\d+ bpm/);
+  await expect(page.getByTestId("gear-robot")).toContainText("Charge");
+  await page.getByTestId("gear-glasses").hover();
+  await expect(page.locator(".hud-part.hot")).toHaveCount(1);
+  await page.getByTestId("gear-glasses").click();
+  await expect(page.locator("#pageHeading")).toHaveText("Vision AR");
+  await page.goBack();
+  await page.getByTestId("gear-robot").click();
   await expect(page.locator("#pageHeading")).toHaveText("Desert Companion");
   await page.goBack();
   await expect(landing).toBeVisible();
@@ -47,9 +48,24 @@ test("landing page: shown at the root, module cards, logo, Back button, direct l
   expect(errors).toEqual([]);
 });
 
-test("landing page: 'Essayer la démo' opens Explore in demo mode", async ({ page }) => {
+test("landing page greets a new session even when the address remembers a page", async ({ page }) => {
+  await page.goto("/#/gps");
+  await expect(page.getByTestId("landing")).toBeVisible();
+  // "Entrer" continues to the remembered page
+  await page.getByTestId("landing").getByRole("button", { name: /centre de contrôle/i }).first().click();
+  await expect(page.locator("#pageHeading")).toHaveText("GPS & PathMemory AI");
+  // Reloading inside the same session stays on the dashboard page
+  await page.reload();
+  await expect(page.locator("#pageHeading")).toHaveText("GPS & PathMemory AI");
+  // The sidebar "Accueil" entry returns to the landing page
+  await page.getByTestId("nav-home").click();
+  await expect(page.getByTestId("landing")).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test("landing page: 'Mode démo' opens Explore in demo mode", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Essayer la démo" }).click();
+  await page.getByRole("button", { name: "Mode démo" }).click();
   await expect(page.locator("#pageHeading")).toHaveText("GPS & PathMemory AI");
   await expect(page.locator(".demo-banner")).toContainText("Données de démonstration");
   await expect(page.locator("#gps-explore")).toBeInViewport();

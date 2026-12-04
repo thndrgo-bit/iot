@@ -8,10 +8,15 @@ export function watchErrors(page: Page) {
   return errors;
 }
 
+/** Mark the session as already entered, so direct page links (#/gps) skip the landing page. */
+export async function skipLanding(ctx: BrowserContext) {
+  await ctx.addInitScript(() => sessionStorage.setItem("dg.entered", "1"));
+}
+
 /** From the landing page (site root), enter the control centre. */
 export async function enterDashboard(page: Page) {
   await expect(page.getByTestId("landing")).toBeVisible();
-  await page.getByTestId("landing").getByRole("button", { name: "Entrer dans le centre de contrôle" }).first().click();
+  await page.getByTestId("landing").getByRole("button", { name: /centre de contrôle/i }).first().click();
   await expect(page.locator("#pageHeading")).toHaveText("Centre de contrôle");
 }
 
