@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DESERT GUARD 2040 | Centre de contrôle</title>
+<style>
+:root{
+  --bg:#07101f;--panel:rgba(10,20,37,.91);--panel2:rgba(16,29,48,.88);
+  --line:rgba(190,208,231,.20);--gold:#f6b94b;--orange:#ff913d;
+  --cyan:#35b9f5;--green:#42d58a;--red:#ff5d61;--purple:#9b79ff;
+  --text:#eef3fb;--muted:#9aaac0;--shadow:0 18px 50px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;background:#07101f;
+ background-image:linear-gradient(90deg,rgba(4,10,20,.97),rgba(5,12,23,.75)),url("https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=2000&q=85");
+ background-size:cover;background-position:center;background-attachment:fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:218px 1fr}
+.sidebar{background:rgba(4,11,22,.91);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px;backdrop-filter:blur(16px)}
+.brand{display:flex;gap:11px;align-items:center;padding:3px 7px 20px;border-bottom:1px solid var(--line)}
+.logo{width:48px;height:48px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;border-radius:14px;font-size:25px;box-shadow:0 0 22px #f6b94b44}
+.brand h1{font-size:16px;letter-spacing:1.2px;margin:0;font-style:italic}.brand h1 span{color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.nav{display:grid;gap:7px}.nav button{border:1px solid transparent;color:#b7c3d4;background:transparent;padding:12px 11px;border-radius:10px;text-align:left;display:flex;gap:12px;align-items:center;font-size:13px;transition:.2s}
+.nav button .ico{width:23px;text-align:center;font-size:18px}.nav button:hover,.nav button.active{background:linear-gradient(90deg,#f6b94b28,#f6b94b08);border-color:#f6b94b55;color:#ffd078}.nav button.active{box-shadow:inset 3px 0 var(--gold)}
+.side-note{margin-top:auto;border:1px solid #f6b94b44;border-radius:12px;padding:13px;background:linear-gradient(145deg,#f6b94b16,#0b1728)}
+.side-note strong{font-size:12px;color:#ffd078}.side-note p{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+main{min-width:0;padding:20px 24px 28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;gap:12px}
+.page-title h2{margin:0;font-size:21px;letter-spacing:.4px}.page-title p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.top-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}.online{color:var(--green);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;background:currentColor;border-radius:50%;box-shadow:0 0 12px currentColor}
+.profile{border:1px solid var(--line);border-radius:50%;width:35px;height:35px;display:grid;place-items:center;background:#142239}
+.hero{border:1px solid #e9b85a55;border-radius:15px;min-height:94px;padding:14px 20px;display:flex;align-items:center;gap:16px;margin-bottom:17px;background:linear-gradient(90deg,#0b1729ed 0%,#0b1729b9 48%,#0b17297a 100%),url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80") center 48%/cover;box-shadow:var(--shadow)}
+.explorer{width:61px;height:61px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(145deg,#f6b94b55,#111d32);display:grid;place-items:center;font-size:29px}
+.hero h3{margin:0 0 5px;font-size:18px}.hero h3 span{color:var(--green)}.hero p{margin:0;color:#bdc9d9;font-size:12px}.hero .hero-right{margin-left:auto;text-align:right;font-size:11px;color:var(--muted)}.hero .hero-right b{display:block;color:var(--gold);font-size:14px;margin-top:5px}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-bottom:17px}
+.metric,.panel{background:linear-gradient(145deg,rgba(18,31,51,.96),rgba(7,16,31,.94));border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.metric{padding:13px 13px 11px;min-height:116px;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;bottom:-35px;right:-25px;width:95px;height:70px;border-radius:50%;background:var(--accent);filter:blur(38px);opacity:.14}
+.metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;gap:4px}.metric-icon{font-size:20px;color:var(--accent)}
+.metric-value{font-size:25px;font-weight:700;margin:9px 0 5px;letter-spacing:-.5px}.metric-value small{font-size:12px;color:#c4cfdd;font-weight:500}
+.status{font-size:10px;color:var(--accent);display:flex;align-items:center;gap:5px}.status:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.content-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:15px;margin-bottom:15px}
+.panel{padding:15px;min-width:0}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-title h3{margin:0;font-size:14px}.panel-title h3 span{color:var(--gold);margin-right:7px}.pill{font-size:10px;padding:5px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.gold{color:#ffd078;border-color:#f6b94b66;background:#f6b94b12}.pill.green{color:var(--green);border-color:#42d58a55;background:#42d58a10}
+.map{height:260px;border-radius:10px;overflow:hidden;position:relative;border:1px solid #d9a75a55;background:
+linear-gradient(25deg,transparent 40%,#f2b65b15 41%,transparent 43%),
+radial-gradient(ellipse at 55% 42%,#b77a3a 0,#79502e 28%,#463523 54%,#1d2730 100%)}
+.map:before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(145deg,transparent 0 18px,#eac28b12 19px 20px,transparent 21px 38px),repeating-linear-gradient(35deg,transparent 0 28px,#171e241c 29px 31px,transparent 32px 55px);opacity:.8}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map-label{position:absolute;top:12px;left:13px;font-size:10px;color:#fff;background:#101a2acc;padding:6px 8px;border-radius:6px}
+.map-legend{position:absolute;right:10px;bottom:10px;background:#07101de8;border:1px solid #ffffff24;padding:9px 11px;border-radius:8px;font-size:10px;display:grid;gap:7px}
+.legend-line{display:inline-block;width:15px;height:3px;background:var(--orange);margin-right:6px;vertical-align:middle}.legend-blue{display:inline-block;width:8px;height:8px;background:var(--cyan);border-radius:50%;margin:0 9px 0 3px}
+.map-footer{display:flex;gap:18px;color:var(--muted);font-size:11px;padding-top:11px}.map-footer b{color:var(--text);font-size:13px;margin-left:5px}
+.right-stack{display:grid;gap:14px;grid-template-rows:1fr 1fr}
+.path-card{min-height:130px;background:linear-gradient(90deg,#101b2ceF,#101b2caa),url("https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=80") center/cover;border-color:#f6b94b66}
+.path-card p,.ai-card p{font-size:12px;color:#c2ccda;line-height:1.5;margin:7px 0 12px;max-width:90%}
+.action{border:1px solid #f6b94b99;color:#ffd078;background:#f6b94b14;border-radius:8px;padding:8px 12px;font-size:11px;transition:.2s}.action:hover{background:#f6b94b2e;transform:translateY(-1px)}
+.ai-card{min-height:130px}.ai-content{display:flex;align-items:center;gap:13px}.bulb{font-size:28px;color:var(--gold)}.spark{height:52px;flex:1;min-width:90px;border-bottom:1px solid #f6b94b55;background:linear-gradient(0deg,#f6b94b22,transparent);clip-path:polygon(0 85%,12% 72%,24% 78%,36% 42%,48% 58%,60% 30%,72% 43%,84% 16%,100% 3%,100% 100%,0 100%)}
+.bottom-grid{display:grid;grid-template-columns:1.1fr 1fr .95fr;gap:15px}
+.comm-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.comm{text-align:center;border-right:1px solid var(--line);padding:9px 3px}.comm:last-child{border:0}.comm .big{font-size:22px;color:var(--cyan)}.comm b{display:block;font-size:11px;margin:5px 0}.comm small{color:var(--green);font-size:10px}
+.alert-list{display:grid;gap:9px}.alert{display:flex;gap:9px;align-items:center;border-bottom:1px solid #ffffff12;padding-bottom:8px}.alert:last-child{border:0;padding:0}.alert-icon{font-size:19px}.alert strong{display:block;font-size:11px;color:var(--red)}.alert p{margin:3px 0 0;color:var(--muted);font-size:10px}.alert time{margin-left:auto;color:var(--muted);font-size:9px;white-space:nowrap}
+.bag-card{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#101b2c,#15243a);}.bag-art{width:90px;min-width:90px;height:118px;border-radius:9px;background:linear-gradient(145deg,#d18a3b66,#111d32),url("https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80") center/cover}.bag-info{flex:1}.bag-info h3{font-size:13px;margin:0 0 9px}.bag-info p{font-size:10px;color:var(--muted);margin:7px 0}.bag-info p span{color:var(--green);margin-right:5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.controls button{border:1px solid var(--line);background:#101d31;color:#cbd7e7;border-radius:8px;padding:8px 11px;font-size:10px}.controls button:hover{border-color:var(--gold);color:#ffd078}
+.toast{position:fixed;right:22px;bottom:22px;background:#10243a;border:1px solid var(--gold);color:#fff;padding:13px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s;z-index:5}.toast.show{opacity:1;transform:translateY(0)}
+.page{display:none}.page.active{display:block}
+.subpage{min-height:420px}.subpage h3{color:var(--gold)}.subpage p{color:var(--muted);line-height:1.6}
+
+
+/* Modules futuristes additionnels */
+.feature-hero{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid #f6b94b55;border-radius:14px;margin-bottom:15px;background:linear-gradient(110deg,#0b1729f2,#10213ac9),url("https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1400&q=80") center/cover}
+.feature-hero .feature-symbol{width:58px;height:58px;display:grid;place-items:center;border:1px solid #f6b94b88;border-radius:15px;background:#f6b94b16;color:#ffd078;font-size:28px}
+.feature-hero h3{margin:0 0 5px;font-size:17px}.feature-hero p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.feature-hero .hero-right{margin-left:auto;text-align:right;color:var(--muted);font-size:10px}.feature-hero .hero-right b{display:block;color:var(--gold);font-size:13px;margin-top:5px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.feature-card{background:linear-gradient(145deg,rgba(19,34,55,.97),rgba(8,17,31,.97));border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0;box-shadow:var(--shadow)}
+.feature-card h4{margin:0 0 12px;color:#f4c66f;font-size:13px}.feature-card p{color:var(--muted);font-size:11px;line-height:1.6}
+.feature-stat{font-size:28px;font-weight:750;margin:8px 0}.feature-stat small{font-size:11px;color:var(--muted);font-weight:500}
+.feature-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.feature-actions button{border:1px solid #f6b94b88;background:#f6b94b12;color:#ffd078;border-radius:8px;padding:9px 12px;font-size:10px}
+.feature-actions button.secondary{border-color:var(--line);background:#ffffff08;color:#cbd7e7}
+.feature-status{display:inline-flex;align-items:center;gap:6px;border:1px solid #42d58a55;color:var(--green);background:#42d58a10;border-radius:30px;padding:5px 9px;font-size:10px}
+.twin-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.twin-stage{min-height:350px;position:relative;overflow:hidden;border-radius:13px;border:1px solid #f6b94b55;background:radial-gradient(ellipse at 50% 45%,#1d4260 0,#10243c 42%,#07111f 78%)}
+.twin-stage:before,.twin-stage:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#56bde51b 1px,transparent 1px),linear-gradient(90deg,#56bde51b 1px,transparent 1px);background-size:32px 32px;transform:perspective(280px) rotateX(58deg) scale(1.6);transform-origin:bottom;opacity:.5}
+.twin-avatar{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:112px;filter:drop-shadow(0 0 18px #35b9f577);z-index:1}
+.twin-ring{position:absolute;left:50%;top:49%;width:220px;height:220px;transform:translate(-50%,-50%);border:1px solid #35b9f588;border-radius:50%;box-shadow:0 0 28px #35b9f522,inset 0 0 25px #35b9f522;z-index:0}
+.twin-tag{position:absolute;z-index:2;background:#081727e8;border:1px solid #35b9f577;color:#bdeaff;border-radius:7px;padding:7px 9px;font-size:10px}
+.twin-tag.one{top:18%;left:7%}.twin-tag.two{top:25%;right:6%}.twin-tag.three{bottom:17%;left:7%}.twin-tag.four{bottom:12%;right:6%}
+.ar-screen{height:300px;border-radius:12px;border:1px solid #35b9f577;position:relative;overflow:hidden;background:linear-gradient(180deg,#152e43aa,#091522dd),url("https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1100&q=80") center/cover}
+.ar-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49.7%,#35b9f577 50%,transparent 50.3%),linear-gradient(90deg,transparent 49.7%,#35b9f544 50%,transparent 50.3%)}
+.ar-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:50px;color:#9ce5ff;text-shadow:0 0 18px #35b9f5}
+.ar-label{position:absolute;padding:8px 10px;background:#071321d9;border:1px solid #35b9f577;border-radius:7px;color:#d6f3ff;font-size:10px}
+.ar-label.top{top:15px;left:15px}.ar-label.bottom{bottom:15px;right:15px}
+.weather-band{height:10px;border-radius:20px;background:linear-gradient(90deg,#42d58a 0 30%,#f6b94b 30% 65%,#ff5d61 65% 100%);position:relative;margin:18px 0 8px}
+.weather-marker{position:absolute;top:-5px;width:3px;height:20px;background:white;left:70%;box-shadow:0 0 8px white}
+.clothing-figure{min-height:210px;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#24435c,#0a1728 70%);display:grid;place-items:center;font-size:100px;position:relative;overflow:hidden}
+.clothing-figure:after{content:"THERMO-SHIELD / 2040";position:absolute;bottom:13px;color:#7edcff;font-size:10px;letter-spacing:2px}
+.robot-visual{height:190px;border-radius:12px;background:radial-gradient(ellipse,#28405a,#0a1728 70%);display:grid;place-items:center;font-size:92px;text-shadow:0 0 22px #35b9f5}
+@media(max-width:1050px){.twin-layout{grid-template-columns:1fr}}
+@media(max-width:850px){.feature-grid{grid-template-columns:1fr}.feature-hero{align-items:flex-start}.feature-hero .hero-right{display:none}}
+
+/* Pages détaillées */
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:14px 0}
+.detail-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.detail-card{background:linear-gradient(145deg,rgba(19,34,55,.96),rgba(8,17,31,.96));border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0;box-shadow:var(--shadow)}
+.detail-card h4{margin:0 0 13px;font-size:13px;color:#f4c66f}
+.detail-card p{font-size:11px;color:var(--muted);line-height:1.6}
+.big-number{font-size:29px;font-weight:750;margin:5px 0}.big-number small{font-size:12px;color:var(--muted);font-weight:500}
+.mini-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.progress{height:7px;background:#26364c;border-radius:20px;overflow:hidden;margin:10px 0 6px}
+.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--cyan),#7bd7ff)}
+.progress.gold span{background:linear-gradient(90deg,#d88b32,#ffd078)}
+.progress.green span{background:linear-gradient(90deg,#219b68,#5ce5a4)}
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:11px;gap:10px}
+.data-row:last-child{border:0}.data-row span{color:var(--muted)}.data-row b{font-weight:650}
+.chart{width:100%;height:150px;display:block;margin-top:8px;background:linear-gradient(0deg,#35b9f50b,transparent);border-radius:8px}
+.chart .axis{stroke:#8292a8;stroke-opacity:.2;stroke-dasharray:3 5}
+.chart .line{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart .area{fill:url(#chartFill);opacity:.7}
+.timeline{display:grid;gap:0;margin-top:8px}.timeline-item{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:11px}.timeline-item:last-child{border:0}
+.timeline-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);margin:3px auto;box-shadow:0 0 10px currentColor}
+.timeline-item p{margin:4px 0 0;color:var(--muted);font-size:10px}.timeline-item time{color:var(--muted);font-size:10px}
+.device-status{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#ffffff05}
+.device-icon{width:42px;height:42px;border-radius:12px;background:#f6b94b16;color:var(--gold);display:grid;place-items:center;font-size:22px}
+.device-status strong{font-size:12px}.device-status small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
+.map.large{height:350px}
+.risk-meter{display:flex;align-items:center;gap:15px}.risk-circle{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;border:7px solid #f6b94b;background:#f6b94b12;font-size:22px;font-weight:750;color:#ffd078;flex-shrink:0}
+.recommendation{padding:12px;border-left:3px solid var(--gold);background:#f6b94b10;border-radius:0 8px 8px 0;margin-top:9px}
+.recommendation strong{font-size:11px;color:#ffd078}.recommendation p{margin:5px 0 0}
+.filter-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.filter-tabs button{background:#132239;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:10px}.filter-tabs button.selected{color:#ffd078;border-color:#f6b94b88;background:#f6b94b15}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}.data-table{width:100%;border-collapse:collapse;font-size:11px;min-width:430px}.data-table th,.data-table td{text-align:left;padding:11px 12px;border-bottom:1px solid #ffffff12}.data-table th{color:#f4c66f;background:#ffffff06;font-weight:600}.data-table td{color:#c4cfdd}.data-table tr:last-child td{border:0}
+@media(max-width:850px){.detail-grid,.detail-grid.three{grid-template-columns:1fr}.map.large{height:270px}}
+
+@media(max-width:1200px){.metrics{grid-template-columns:repeat(3,1fr)}.bottom-grid{grid-template-columns:1fr 1fr}.bag-card{grid-column:span 2}}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{position:sticky;top:0;z-index:4;padding:10px;gap:10px}.brand{padding:0 5px 9px}.brand small,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.nav button .ico{font-size:15px}main{padding:15px}.content-grid{grid-template-columns:1fr}.right-stack{grid-template-rows:auto}.hero .hero-right{display:none}}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}.bottom-grid{grid-template-columns:1fr}.bag-card{grid-column:auto}.topbar{align-items:flex-start}.top-right{gap:8px}.top-right .date{display:none}.hero{padding:12px}.map{height:220px}.map-footer{flex-wrap:wrap}}
+
+/* Graphique cardiaque détaillé — page Santé de l'explorateur */
+.heart-history-card{grid-column:span 2}
+.heart-chart-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.heart-chart-heading h4{margin-bottom:5px}
+.live-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:20px;border:1px solid #42d58a55;background:#42d58a10;color:var(--green);font-size:9px;letter-spacing:1px}
+.live-chip i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.heart-current{display:flex;justify-content:space-between;align-items:flex-end;margin:17px 0 8px}
+.heart-current-value{font-size:31px;font-weight:800;color:#ff7880;line-height:1.2}
+.heart-current-value small{font-size:12px;color:var(--muted);font-weight:500}
+.heart-trend{font-size:10px;color:var(--green);padding:6px 10px;border:1px solid #42d58a44;border-radius:20px;background:#42d58a0c}
+.heart-chart-wrap{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:stretch;height:190px;margin-top:8px}
+.heart-y-labels{display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:9px;padding:0 0 2px;text-align:right}
+.heart-chart{width:100%;height:100%;overflow:visible}
+.heart-grid{fill:none;stroke:#a8bdd51e;stroke-width:1;stroke-dasharray:4 6}
+.heart-area{fill:url(#heartArea);stroke:none}
+.heart-line{fill:none;stroke:#ff6874;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:url(#heartGlow)}
+.heart-last-dot{fill:#fff;stroke:#ff6874;stroke-width:3}
+.heart-x-labels{display:flex;justify-content:space-between;margin:5px 0 14px 40px;color:var(--muted);font-size:9px}
+.heart-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.heart-stats div{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#ffffff05}
+.heart-stats span{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
+.heart-stats b{font-size:14px;color:var(--text)}
+.heart-chart-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.heart-chart-actions button{border:1px solid #ff687455;background:#ff687412;color:#ff9aa0;border-radius:8px;padding:8px 11px;font-size:10px}
+.heart-chart-actions button.secondary{border-color:var(--line);background:#ffffff07;color:var(--muted)}
+.heart-chart-actions span{color:var(--muted);font-size:9px;margin-left:auto}
+.chart-disclaimer{font-size:9px!important;line-height:1.5;color:var(--muted)!important;margin:13px 0 0!important}
+@media(max-width:850px){.heart-history-card{grid-column:span 1}.heart-chart-actions span{width:100%;margin-left:0}}
+
+
+/* Détails énergie et état des équipements AR et robot */
+.device-progress,.load-meter{margin:13px 0 16px}
+.progress-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;margin-bottom:8px}
+.progress-heading b{color:var(--text);font-size:11px}
+.device-progress .progress,.load-meter .progress{height:9px;border-radius:20px;background:#ffffff12;overflow:hidden}
+.device-progress .progress span,.load-meter .progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#35b9f5,#67d7c4);transition:width .5s}
+.robot-battery-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.robot-battery-value{font-size:30px;font-weight:800;color:#77d9b0;margin-top:3px}
+.robot-mission-strip{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#ffffff05}
+.robot-mission-strip span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.robot-mission-strip b{font-size:11px;color:var(--gold)}
+.load-meter small{display:block;color:var(--muted);font-size:9px;margin-top:7px}
+@media(max-width:850px){.robot-battery-head{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">◆</div><div><h1>DESERT GUARD <span>2040</span></h1><small>Votre compagnon intelligent dans le désert</small></div></div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span class="ico">⌂</span>Aperçu</button>
+    <button data-page="health"><span class="ico">♡</span>Santé de l'explorateur</button>
+    <button data-page="bag"><span class="ico">▣</span>SmartBag</button>
+    <button data-page="gps"><span class="ico">⌖</span>GPS & PathMemory</button>
+    <button data-page="ai"><span class="ico">✧</span>Desert AI</button>
+    <button data-page="alerts"><span class="ico">♟</span>Alertes</button>
+    <button data-page="twin"><span class="ico">◉</span>Digital Twin 3D</button>
+    <button data-page="ar"><span class="ico">⌖</span>Vision AR</button>
+    <button data-page="hydration"><span class="ico">💧</span>SmartHydration</button>
+    <button data-page="clothing"><span class="ico">♧</span>SmartClothing</button>
+    <button data-page="rescue"><span class="ico">✚</span>RescueLink</button>
+    <button data-page="weather"><span class="ico">☼</span>DesertWeather</button>
+    <button data-page="companion"><span class="ico">🤖</span>Desert Companion</button>
+  </nav>
+  <div class="side-note"><strong>✦ PROTECTION INTELLIGENTE</strong><p>Les données sont simulées pour démontrer le fonctionnement du jumeau numérique.</p></div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div class="page-title"><h2 id="pageHeading">Centre de contrôle</h2><p id="pageSub">Surveillance en temps réel de l'explorateur et de ses équipements</p></div>
+  <div class="top-right"><span class="online"><i class="dot"></i> Système en ligne</span><span class="date">◷ <span id="clock"></span></span><div class="profile">◉</div></div>
+</header>
+
+<section class="page active" id="overview">
+  <div class="hero"><div class="explorer">🧭</div><div><h3>Explorateur : <span id="safety">En sécurité ✓</span></h3><p id="heroMessage">Aucune alerte active — tous les équipements fonctionnent normalement</p></div><div class="hero-right">MODE EXPÉDITION<b>DESERT / 2040</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#ff666d"><div class="metric-head"><span>Rythme cardiaque</span><span class="metric-icon">♡</span></div><div class="metric-value" id="heart">82 <small>BPM</small></div><div class="status">Normal</div></article>
+    <article class="metric" style="--accent:#ff9b42"><div class="metric-head"><span>Température cutanée</span><span class="metric-icon">♨</span></div><div class="metric-value" id="skin">36.5 <small>°C</small></div><div class="status">Normale</div></article>
+    <article class="metric" style="--accent:#ffc14f"><div class="metric-head"><span>Température extérieure</span><span class="metric-icon">☀</span></div><div class="metric-value" id="outside">43 <small>°C</small></div><div class="status" id="heatStatus">Élevée</div></article>
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head"><span>Réserve d'eau</span><span class="metric-icon">💧</span></div><div class="metric-value" id="water">65 <small>%</small></div><div class="status">Suffisante</div></article>
+    <article class="metric" style="--accent:#42d58a"><div class="metric-head"><span>Batterie SmartBag</span><span class="metric-icon">▣</span></div><div class="metric-value" id="battery">92 <small>%</small></div><div class="status">Bonne</div></article>
+    <article class="metric" style="--accent:#9b79ff"><div class="metric-head"><span>Énergie solaire</span><span class="metric-icon">▤</span></div><div class="metric-value" id="solar">78 <small>%</small></div><div class="status">Active</div></article>
+  </div>
+
+  <div class="content-grid">
+    <article class="panel">
+      <div class="panel-title"><h3><span>⌖</span>Carte GPS & trajet</h3><span class="pill">Position simulée</span></div>
+      <div class="map">
+        <span class="map-label">N ↑ &nbsp; SECTEUR D'EXPLORATION</span>
+        <svg viewBox="0 0 600 300" preserveAspectRatio="none">
+          <defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path d="M70 245 C115 220 100 190 165 195 S220 150 260 165 S300 95 360 125 S410 65 465 90" fill="none" stroke="#ff9d43" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+          <path d="M70 245 C115 220 100 190 165 195 S220 150 260 165 S300 95 360 125 S410 65 465 90" fill="none" stroke="#ffe1a5" stroke-width="1.3" stroke-dasharray="3 10"/>
+          <g fill="#ffb64e" stroke="#fff1d0" stroke-width="2"><circle cx="70" cy="245" r="6"/><circle cx="120" cy="214" r="5"/><circle cx="165" cy="195" r="5"/><circle cx="220" cy="158" r="5"/><circle cx="260" cy="165" r="5"/><circle cx="310" cy="118" r="5"/><circle cx="360" cy="125" r="5"/><circle cx="410" cy="80" r="5"/></g>
+          <circle cx="465" cy="90" r="17" fill="#35b9f555" stroke="#35b9f5" stroke-width="3" filter="url(#glow)"/><circle cx="465" cy="90" r="5" fill="#fff"/>
+        </svg>
+        <div class="map-legend"><span><i class="legend-line"></i>Trajet enregistré</span><span><i class="legend-blue"></i>Position actuelle</span><span>⚑ Point de départ</span></div>
+      </div>
+      <div class="map-footer"><span>Distance parcourue <b id="distance">4,8 km</b></span><span>Durée <b>1 h 25 min</b></span><span>Points GPS <b id="points">125</b></span></div>
+    </article>
+    <div class="right-stack">
+      <article class="panel path-card">
+        <div class="panel-title"><h3><span>⌑</span>PathMemory AI</h3><span class="pill gold">Parcours enregistré</span></div>
+        <p>Votre trajet est mémorisé localement. Vous pouvez consulter le chemin parcouru et demander un guidage vers un point connu.</p>
+        <button class="action" id="returnBtn">↶ &nbsp; Retour au point de départ</button>
+      </article>
+      <article class="panel ai-card">
+        <div class="panel-title"><h3><span style="color:#9b79ff">✧</span>Analyse intelligente – Desert AI</h3><span class="pill green" id="aiStatus">Analyse en cours</span></div>
+        <div class="ai-content"><div class="bulb">☼</div><p id="aiMessage">Les conditions sont chaudes. Pensez à faire une pause et à vérifier vos réserves d'eau.</p><div class="spark"></div></div>
+      </article>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="panel">
+      <div class="panel-title"><h3>✣ État des communications</h3><span class="pill green" id="networkState">Réseaux actifs</span></div>
+      <div class="comm-items">
+        <div class="comm"><div class="big">ᛒ</div><b>Bluetooth</b><small id="bt">● Connecté</small></div>
+        <div class="comm"><div class="big">⌁</div><b>LoRa</b><small id="lora">● Connecté</small></div>
+        <div class="comm"><div class="big">◈</div><b>Satellite</b><small id="sat">● Actif</small></div>
+      </div>
+      <div class="controls"><button id="offlineBtn">Simuler perte de réseau</button><button id="onlineBtn">Rétablir réseau</button></div>
+    </article>
+    <article class="panel">
+      <div class="panel-title"><h3>♟ Alertes récentes</h3><button class="action" id="allAlerts">Voir tout →</button></div>
+      <div class="alert-list" id="alertList">
+        <div class="alert"><span class="alert-icon">⚠</span><div><strong style="color:var(--orange)">Température élevée</strong><p>Température extérieure : 43 °C</p></div><time>À l'instant</time></div>
+        <div class="alert"><span class="alert-icon">●</span><div><strong style="color:var(--green)">Synchronisation réussie</strong><p>Données locales enregistrées</p></div><time>Il y a 15 min</time></div>
+      </div>
+      <div class="controls"><button id="heatBtn">Simuler chaleur excessive</button><button id="sosBtn">Simuler SOS</button></div>
+    </article>
+    <article class="panel bag-card">
+      <div class="bag-art" role="img" aria-label="Sac à dos d'expédition"></div>
+      <div class="bag-info"><h3>SmartBag <span class="pill green">Connecté</span></h3><p><span>✓</span>Panneaux solaires : actifs</p><p><span>✓</span>Qualité de l'air : bonne</p><p><span>✓</span>État du sac : optimal</p><p><span>✓</span>Mémoire locale : active</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="health">
+  <div class="hero"><div class="explorer">♡</div><div><h3>Santé de l’explorateur</h3><p>SmartBand · Suivi simulé du rythme cardiaque, de la température cutanée et de l’activité</p></div><div class="hero-right">CAPTEUR PORTÉ<b>SMARTBAND / 2040</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#ff666d"><div class="metric-head">Rythme cardiaque <span class="metric-icon">♡</span></div><div class="metric-value" id="heart2">82 <small>BPM</small></div><div class="status">Dans la plage simulée</div></article>
+    <article class="metric" style="--accent:#ff9b42"><div class="metric-head">Température cutanée <span class="metric-icon">♨</span></div><div class="metric-value" id="skin2">36.5 <small>°C</small></div><div class="status">Stable</div></article>
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head">Activité physique <span class="metric-icon">⌁</span></div><div class="metric-value">Marche</div><div class="status">Activité détectée</div></article>
+  </div>
+  <div class="detail-grid">
+    <article class="detail-card heart-history-card">
+      <div class="heart-chart-heading"><div><h4>♡ Évolution du rythme cardiaque</h4><div class="mini-label">Historique des 24 dernières mesures simulées · BPM</div></div><div style="display:flex;gap:5px;align-items:center"><span class="live-chip"><i></i> SIMULATION</span></div></div>
+      <div class="filter-tabs" id="heartRanges"><button class="selected" data-range="24">24 mesures</button><button data-range="12">12 mesures</button><button data-range="6">6 mesures</button></div>
+      <div class="heart-current"><div><span class="mini-label">Mesure actuelle</span><div class="heart-current-value" id="heartChartCurrent">82 <small>BPM</small></div></div><div class="heart-trend" id="heartTrend">● Stable</div></div>
+      <div class="heart-chart-wrap">
+        <div class="heart-y-labels"><span>120</span><span>100</span><span>80</span><span>60</span></div>
+        <svg class="heart-chart" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Courbe simulée de l'évolution du rythme cardiaque">
+          <defs><linearGradient id="heartArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ff6874" stop-opacity=".30"/><stop offset="100%" stop-color="#ff6874" stop-opacity="0"/></linearGradient><filter id="heartGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path class="heart-grid" d="M0 18H640M0 77H640M0 136H640M0 195H640"/>
+          <path id="heartAreaPath" class="heart-area" d="M0 130 L640 130 L640 195 L0 195Z"/>
+          <path id="heartLinePath" class="heart-line" d="M0 130 L640 130"/>
+          <circle id="heartLastDot" cx="640" cy="130" r="5" class="heart-last-dot"/>
+        </svg>
+      </div>
+      <div class="heart-x-labels"><span>Anciennes mesures</span><span>Dernière mesure</span></div>
+      <div class="heart-stats"><div><span>Moyenne</span><b id="heartAverage">82 BPM</b></div><div><span>Minimum</span><b id="heartMinimum">78 BPM</b></div><div><span>Maximum</span><b id="heartMaximum">86 BPM</b></div></div>
+      <div class="heart-chart-actions"><button type="button" id="heartWalkBtn">Simuler la marche</button><button type="button" class="secondary" id="heartRestBtn">Simuler le repos</button><span id="heartScenarioLabel">Scénario : activité légère</span></div>
+      <div class="data-row"><span>Dernière actualisation</span><b id="heartUpdated">À l’instant</b></div><p class="chart-disclaimer">Données fictives pour démonstration du jumeau numérique. Ce graphique ne constitue pas un dispositif médical et ne permet pas de poser un diagnostic.</p>
+    </article>
+    <article class="detail-card"><h4>♨ Température cutanée</h4><div class="big-number" id="skinLarge">36.5 <small>°C</small></div><p>La température cutanée est suivie pour repérer une évolution inhabituelle. Elle ne remplace pas une mesure médicale.</p><div class="progress gold"><span style="width:58%"></span></div><div class="data-row"><span>État du capteur</span><b style="color:var(--green)">Actif</b></div><div class="data-row"><span>Dernière mise à jour</span><b>À l'instant</b></div></article>
+    <article class="detail-card"><h4>⌁ Activité de l'explorateur</h4><div class="data-row"><span>Activité détectée</span><b>Marche</b></div><div class="data-row"><span>Durée de déplacement</span><b>1 h 25 min</b></div><div class="data-row"><span>Distance enregistrée</span><b id="healthDistance">4,8 km</b></div><div class="data-row"><span>État du bracelet</span><b style="color:var(--green)">Connecté au SmartBag</b></div></article>
+    <article class="detail-card"><h4>◈ État du SmartBand</h4><div class="device-status"><div class="device-icon">⌚</div><div><strong>SmartBand — unité SB-2040</strong><small>Synchronisation locale active · Batterie estimée 88 %</small></div><span class="pill green">En ligne</span></div><p>Les mesures de démonstration évoluent automatiquement. Les alertes sont des simulations destinées au prototype web.</p></article>
+  </div>
+</section>
+<section class="page" id="bag">
+  <div class="hero"><div class="explorer">▣</div><div><h3>SmartBag — Gestion des ressources</h3><p>Surveillance des réserves, de l'énergie et de l'environnement</p></div><div class="hero-right">ÉQUIPEMENT EMBARQUÉ<b>SMARTBAG / 2040</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head">Réserve d'eau <span class="metric-icon">💧</span></div><div class="metric-value" id="water2">65 <small>%</small></div><div class="status">Réserve disponible</div></article>
+    <article class="metric" style="--accent:#42d58a"><div class="metric-head">Batterie <span class="metric-icon">▣</span></div><div class="metric-value" id="battery2">92 <small>%</small></div><div class="status">Autonomie estimée bonne</div></article>
+    <article class="metric" style="--accent:#9b79ff"><div class="metric-head">Énergie solaire <span class="metric-icon">▤</span></div><div class="metric-value" id="solar2">78 <small>%</small></div><div class="status">Production active</div></article>
+  </div>
+  <div class="detail-grid">
+    <article class="detail-card"><h4>💧 Réserves d'eau</h4><div class="big-number" id="waterLarge">65 <small>% restant</small></div><div class="progress"><span id="waterBar" style="width:65%"></span></div><p>Le niveau est simulé comme une réserve embarquée. Une alerte peut être déclenchée lorsque le seuil configuré est atteint.</p><div class="data-row"><span>Seuil d'alerte du prototype</span><b>25 %</b></div></article>
+    <article class="detail-card"><h4>☼ Gestion de l'énergie</h4><div class="data-row"><span>Batterie principale</span><b id="batteryLabel">92 %</b></div><div class="progress green"><span id="batteryBar" style="width:92%"></span></div><div class="data-row"><span>Énergie solaire disponible</span><b id="solarLabel">78 %</b></div><div class="progress gold"><span id="solarBar" style="width:78%"></span></div><p>Les panneaux solaires contribuent à recharger la batterie lorsque les conditions le permettent.</p></article>
+    <article class="detail-card"><h4>◉ Capteurs environnementaux</h4><div class="data-row"><span>Température extérieure</span><b id="bagTemp">43 °C</b></div><div class="data-row"><span>Qualité de l'air</span><b style="color:var(--green)">Bonne</b></div><div class="data-row"><span>Détection poussière</span><b>Faible</b></div><div class="data-row"><span>État des capteurs</span><b style="color:var(--green)">Opérationnels</b></div></article>
+    <article class="detail-card"><h4>▣ État physique du sac</h4><div class="device-status"><div class="device-icon">🎒</div><div><strong>SmartBag — unité BG-2040</strong><small>GPS, mémoire locale et panneau solaire</small></div><span class="pill green">Optimal</span></div><div class="data-row"><span>Mémoire du trajet</span><b style="color:var(--green)">Enregistrement actif</b></div><div class="data-row"><span>Communication SmartBand</span><b style="color:var(--green)">Bluetooth actif</b></div></article>
+  </div>
+</section>
+<section class="page" id="gps">
+  <div class="hero"><div class="explorer">⌖</div><div><h3>GPS Tracking & PathMemory AI</h3><p>Historique du parcours et mémoire locale de navigation</p></div><div class="hero-right">NAVIGATION<b>MODE GPS</b></div></div>
+  <div class="detail-grid">
+    <article class="detail-card" style="grid-column:1/-1"><div class="panel-title"><h4>⌖ Carte du parcours enregistré</h4><span class="pill green" id="gpsMode">GPS disponible</span></div>
+      <div class="map large"><span class="map-label">SECTEUR D'EXPLORATION · N ↑</span><svg viewBox="0 0 600 300" preserveAspectRatio="none"><defs><filter id="routeGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M70 245 C115 220 100 190 165 195 S220 150 260 165 S300 95 360 125 S410 65 465 90" fill="none" stroke="#ff9d43" stroke-width="4" stroke-linecap="round" filter="url(#routeGlow)"/><path d="M70 245 C115 220 100 190 165 195 S220 150 260 165 S300 95 360 125 S410 65 465 90" fill="none" stroke="#ffe1a5" stroke-width="1.3" stroke-dasharray="3 10"/><g fill="#ffb64e" stroke="#fff1d0" stroke-width="2"><circle cx="70" cy="245" r="6"/><circle cx="120" cy="214" r="5"/><circle cx="165" cy="195" r="5"/><circle cx="220" cy="158" r="5"/><circle cx="260" cy="165" r="5"/><circle cx="310" cy="118" r="5"/><circle cx="360" cy="125" r="5"/><circle cx="410" cy="80" r="5"/></g><circle cx="465" cy="90" r="17" fill="#35b9f555" stroke="#35b9f5" stroke-width="3"/><circle cx="465" cy="90" r="5" fill="#fff"/></svg><div class="map-legend"><span><i class="legend-line"></i>Trajet mémorisé</span><span><i class="legend-blue"></i>Position actuelle</span><span>⚑ Point de départ</span></div></div>
+      <div class="map-footer"><span>Distance <b id="gpsDistance">4,8 km</b></span><span>Durée <b id="gpsDuration">1 h 25 min</b></span><span>Points mémorisés <b id="gpsPoints">125</b></span></div><div class="feature-actions"><button id="gpsRecord">● Enregistrer un point</button><button class="secondary" id="gpsPause">Mettre en pause</button><button class="secondary" id="gpsExport">Exporter le résumé</button></div><p class="chart-disclaimer" id="gpsRecordState">PathMemory conserve les points localement dans cette démonstration. Le trajet réel nécessite un GPS connecté.</p>
+    </article>
+  </div>
+  <div class="detail-grid three">
+    <article class="detail-card"><h4>◉ Position actuelle</h4><div class="big-number" style="font-size:19px" id="gpsPosition">Secteur Nord-Est</div><p>Coordonnées GPS fictives pour le prototype — aucune position réelle n’est suivie.</p><span class="pill green" id="gpsSignal">Signal disponible</span><div class="data-row"><span>Précision estimée</span><b id="gpsAccuracy">± 8 m</b></div></article>
+    <article class="detail-card"><h4>▤ Mémoire du trajet</h4><div class="big-number"><span id="gpsMemoryCount">125</span> <small>points</small></div><p>Les points du parcours sont conservés dans la mémoire locale du prototype.</p><span class="pill green" id="gpsMemoryState">Enregistrement actif</span></article>
+    <article class="detail-card"><h4>↶ Retour au départ</h4><p>Affiche le trajet mémorisé pour aider l'explorateur à retrouver un point connu. Le terrain doit toujours être vérifié.</p><button class="action" id="returnBtn2">Afficher le trajet retour</button></article>
+  </div>
+  <article class="detail-card"><h4>◷ Historique du déplacement</h4><div class="timeline"><div class="timeline-item"><i class="timeline-dot"></i><div><b>Départ de l'expédition</b><p>Point de départ mémorisé</p></div><time>08:00</time></div><div class="timeline-item"><i class="timeline-dot"></i><div><b>Point de passage 1</b><p>Coordonnée ajoutée à la mémoire locale</p></div><time>08:32</time></div><div class="timeline-item"><i class="timeline-dot"></i><div><b>Position actuelle</b><p>Dernier point GPS enregistré</p></div><time>09:25</time></div></div></article>
+</section>
+<section class="page" id="ai">
+  <div class="hero"><div class="explorer">✧</div><div><h3>Desert AI — Centre d'analyse intelligente</h3><p>Interprétation des données du SmartBand et du SmartBag</p></div><div class="hero-right">ASSISTANT IA<b>ANALYSE ACTIVE</b></div></div>
+  <div class="detail-grid">
+    <article class="detail-card"><h4>✧ Indice de vigilance (simulation)</h4><div class="risk-meter"><div class="risk-circle" id="riskScore">32%</div><div><b id="riskTitle">Vigilance modérée</b><p id="riskText">La température extérieure est élevée. Surveillez les ressources et l'évolution des mesures.</p></div></div></article>
+    <article class="detail-card"><h4>◉ État de l'analyse</h4><div class="data-row"><span>Données SmartBand</span><b style="color:var(--green)">Reçues</b></div><div class="data-row"><span>Données SmartBag</span><b style="color:var(--green)">Reçues</b></div><div class="data-row"><span>Analyse des tendances</span><b style="color:var(--green)">En cours</b></div><div class="data-row"><span>Mode de fonctionnement</span><b>Simulation locale</b></div></article>
+  </div>
+  <div class="detail-grid three">
+    <article class="detail-card"><h4>♨ Risque thermique</h4><div class="big-number" style="color:var(--orange)">Élevé</div><p>Température extérieure simulée : 43 °C. L'IA signale une vigilance renforcée.</p></article>
+    <article class="detail-card"><h4>💧 Autonomie des ressources</h4><div class="big-number">65 <small>% d'eau</small></div><p>Réserve disponible selon les données simulées du SmartBag.</p></article>
+    <article class="detail-card"><h4>⌖ Orientation</h4><div class="big-number" style="color:var(--green)">Stable</div><p>Le trajet est enregistré. PathMemory peut afficher le parcours précédent.</p></article>
+  </div>
+  <article class="detail-card"><h4>☼ Recommandations de Desert AI</h4>
+    <div class="recommendation"><strong>01 · Gestion de la chaleur</strong><p>Privilégier une zone ombragée et limiter l'effort pendant les périodes les plus chaudes.</p></div>
+    <div class="recommendation"><strong>02 · Surveillance des réserves</strong><p>Vérifier régulièrement la quantité d'eau restante et planifier les ressources.</p></div>
+    <div class="recommendation"><strong>03 · Préparation à la perte de réseau</strong><p>Conserver le parcours dans la mémoire locale et vérifier que le GPS reste disponible.</p></div>
+  </article>
+</section>
+<section class="page" id="alerts">
+  <div class="hero"><div class="explorer">♟</div><div><h3>Centre des alertes & événements</h3><p>Notifications du système et journal des situations détectées</p></div><div class="hero-right">SUPERVISION<b>ALERT CENTER</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#ff9b42"><div class="metric-head">Alertes actives</div><div class="metric-value" id="activeAlerts">1</div><div class="status">À surveiller</div></article>
+    <article class="metric" style="--accent:#42d58a"><div class="metric-head">Équipements connectés</div><div class="metric-value">2 <small>/ 2</small></div><div class="status">Tous opérationnels</div></article>
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head">Dernier événement</div><div class="metric-value" style="font-size:18px">Maintenant</div><div class="status">Journal actualisé</div></article>
+  </div>
+  <article class="detail-card">
+    <div class="panel-title"><h4>▤ Journal des événements</h4><span class="pill">Données de démonstration</span></div>
+    <div class="filter-tabs"><button class="selected" data-filter="all">Tout</button><button data-filter="warn">Alertes</button><button data-filter="ok">Informations</button><button data-filter="critical">Critiques</button></div><div class="data-row"><span>État de traitement</span><b id="alertStatus">Surveillance active</b></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Événement</th><th>Détail</th><th>Heure</th><th>Type</th></tr></thead><tbody id="alertTable"><tr><td>Température élevée</td><td>Température extérieure : 43 °C</td><td>09:25</td><td style="color:var(--orange)">Attention</td></tr><tr><td>Synchronisation réussie</td><td>Données locales enregistrées</td><td>09:10</td><td style="color:var(--green)">Information</td></tr></tbody></table></div>
+    <div class="controls"><button id="heatBtn2">Simuler chaleur excessive</button><button id="sosBtn2">Simuler une urgence SOS</button><button id="offlineBtn2">Simuler perte de réseau</button><button class="secondary" id="ackAlerts">Marquer les alertes comme traitées</button></div>
+  </article>
+</section>
+
+<section class="page" id="twin">
+  <div class="feature-hero"><div class="feature-symbol">◉</div><div><h3>Digital Twin 2040 — Explorateur virtuel</h3><p>Une représentation numérique qui rassemble les données du SmartBand, du SmartBag et du parcours.</p></div><div class="hero-right">JUMEAU NUMÉRIQUE<b>LIVE SIMULATION</b></div></div>
+  <div class="twin-layout">
+    <article class="feature-card"><div class="panel-title"><h4>◉ Avatar connecté</h4><span class="feature-status">● Synchronisé</span></div><div class="twin-stage"><div class="twin-ring"></div><div class="twin-avatar">🧍</div><span class="twin-tag one">♡ <span id="twinHeart">82 BPM</span></span><span class="twin-tag two">♨ <span id="twinSkin">36,5 °C</span></span><span class="twin-tag three">🎒 SmartBag lié</span><span class="twin-tag four">⌖ GPS actif</span></div><p>Prototype visuel : les valeurs affichées sont des données de démonstration et non une mesure médicale réelle.</p><div class="feature-actions"><button id="twinRefresh">Actualiser le jumeau</button><button class="secondary" id="twinAlert">Tester une anomalie</button></div></article>
+    <article class="feature-card"><h4>▤ État numérique des équipements</h4><div class="data-row"><span>SmartBand</span><b style="color:var(--green)">Connecté</b></div><div class="data-row"><span>SmartBag</span><b style="color:var(--green)">Connecté</b></div><div class="data-row"><span>PathMemory</span><b style="color:var(--green)">Enregistrement</b></div><div class="data-row"><span>Vision AR</span><b style="color:var(--cyan)">Prête</b></div><div class="data-row"><span>RescueLink</span><b style="color:var(--green)">Veille</b></div><h4 style="margin-top:22px">Flux de données</h4><p>Capteurs → communication locale → analyse Desert AI → jumeau numérique → alertes et recommandations.</p><div class="feature-status">● Mise à jour automatique</div></article>
+  </div>
+</section>
+
+<section class="page" id="ar">
+  <div class="feature-hero"><div class="feature-symbol">⌖</div><div><h3>Vision AR — Assistance à la navigation</h3><p>Visière intelligente : guidage visuel, état de l'équipement et informations utiles sans sortir le téléphone.</p></div><div class="hero-right">RÉALITÉ AUGMENTÉE<b>AR NAVIGATION · 2040</b></div></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="panel-title"><h4>⌖ Affichage tête haute</h4><span class="feature-status" id="arStatus">● En veille</span></div><div class="ar-screen"><span class="ar-label top" id="arPathStatus">PATHMEMORY · SYNCHRONISÉ</span><span class="ar-cross" id="arArrow">↗</span><span class="ar-label bottom" id="arDirection">PROCHAIN POINT · 1,2 km</span><span class="ar-label" style="left:15px;bottom:15px" id="arMiniInfo">43 °C · Eau 65 %</span></div><p>Simulation de l'écran projeté dans la visière. Les indications restent disponibles hors ligne si le parcours a été préchargé.</p><div class="feature-actions"><button id="arToggle">Activer la vision AR</button><button class="secondary" id="arNext">Changer l'indication</button><button class="secondary" id="arOffline">Mode hors ligne</button></div></article>
+    <article class="feature-card"><h4>▤ État de la visière</h4>
+      <div class="device-progress"><div class="progress-heading"><span>Batterie de la visière</span><b id="arBatteryText">78 %</b></div><div class="progress"><span id="arBatteryBar" style="width:78%"></span></div></div>
+      <div class="data-row"><span>État de l'appareil</span><b id="arDeviceState" style="color:var(--green)">Opérationnel</b></div>
+      <div class="data-row"><span>GPS / orientation</span><b id="arGpsState">Signal disponible</b></div>
+      <div class="data-row"><span>Connexion SmartBag</span><b style="color:var(--green)">Connectée</b></div>
+      <div class="data-row"><span>Température extérieure</span><b id="arTemp">43 °C</b></div>
+      <div class="data-row"><span>Réserve d'eau</span><b id="arWater">65 %</b></div>
+      <div class="recommendation"><strong id="arAdviceTitle">Assistance contextuelle</strong><p id="arAdvice">Le guidage est prêt. En cas de perte de réseau, la visière peut afficher le dernier itinéraire enregistré localement.</p></div>
+      <div class="feature-actions"><button class="secondary" id="arRecharge">Simuler la recharge</button></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="hydration">
+  <div class="feature-hero"><div class="feature-symbol">💧</div><div><h3>SmartHydration — Gestion intelligente de l'eau</h3><p>Suivi de la réserve et estimation indicative de l'autonomie en eau.</p></div><div class="hero-right">RESSOURCES<b>HYDRATION AI</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head">Réserve actuelle</div><div class="metric-value" id="hydrationLevel">65 <small>%</small></div><div class="status">Capteur simulé</div></article>
+    <article class="metric" style="--accent:#42d58a"><div class="metric-head">Volume estimé</div><div class="metric-value" id="hydrationLitres">1,3 <small>L</small></div><div class="status">Sur une capacité de 2 L</div></article>
+    <article class="metric" style="--accent:#f6b94b"><div class="metric-head">Autonomie indicative</div><div class="metric-value" id="hydrationHours">4,3 <small>h</small></div><div class="status">Selon le scénario simulé</div></article>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card"><h4>💧 Réservoir intelligent</h4><div class="feature-stat" id="hydrationBig">65 <small>% disponible</small></div><div class="progress"><span id="hydrationBar" style="width:65%"></span></div><div class="data-row"><span>Capacité totale</span><b>2,0 L</b></div><div class="data-row"><span>Seuil d'alerte</span><b>25 %</b></div><div class="data-row"><span>État du capteur</span><b style="color:var(--green)">Actif (simulation)</b></div></article>
+    <article class="feature-card"><h4>✧ Conseils de Desert AI</h4><div class="recommendation"><strong>Suivi des ressources</strong><p id="hydrationAdvice">La réserve est suffisante dans ce scénario. Continuez à surveiller son évolution.</p></div><p>Cette estimation est illustrative : les besoins en eau varient selon la personne, l'effort et les conditions. Elle ne remplace pas un avis médical.</p><div class="feature-actions"><button id="hydrationUse">Simuler une consommation</button><button class="secondary" id="hydrationFill">Réinitialiser la réserve</button></div></article>
+  </div>
+</section>
+
+<section class="page" id="clothing">
+  <div class="feature-hero"><div class="feature-symbol">♧</div><div><h3>SmartClothing — Vêtement intelligent</h3><p>Concept de textile connecté qui surveille le confort thermique et l'environnement proche du corps.</p></div><div class="hero-right">TEXTILE CONNECTÉ<b>THERMO-SHIELD</b></div></div>
+  <div class="feature-grid">
+    <article class="feature-card"><h4>♧ Équipement thermo-intelligent</h4><div class="clothing-figure">🧥</div><p>Vêtement conceptuel équipé de capteurs et d'une couche de régulation thermique à développer.</p><div class="feature-actions"><button id="coolingToggle">Activer le mode confort</button></div></article>
+    <article class="feature-card"><h4>◉ Surveillance du confort</h4><div class="data-row"><span>Température cutanée (simulée)</span><b id="clothSkin">36,5 °C</b></div><div class="data-row"><span>Température extérieure</span><b id="clothOutside">43 °C</b></div><div class="data-row"><span>Indice de confort conceptuel</span><b id="comfortIndex" style="color:var(--orange)">Modéré</b></div><div class="data-row"><span>Mode textile</span><b id="coolingMode" style="color:var(--cyan)">Veille</b></div><div class="recommendation"><strong>Recommandation</strong><p>Privilégier l'ombre, limiter les efforts aux heures chaudes et surveiller les signes de malaise.</p></div></article>
+  </div>
+</section>
+
+<section class="page" id="rescue">
+  <div class="feature-hero"><div class="feature-symbol">✚</div><div><h3>RescueLink — Centre d'assistance</h3><p>Scénario de demande de secours avec position mémorisée et transmission satellite conceptuelle.</p></div><div class="hero-right">SÉCURITÉ<b>EMERGENCY LINK</b></div></div>
+  <div class="metrics"><article class="metric" style="--accent:#42d58a"><div class="metric-head">Balise</div><div class="metric-value" id="rescueBeacon">Prête</div><div class="status">Mode veille</div></article><article class="metric" style="--accent:#35b9f5"><div class="metric-head">Position mémorisée</div><div class="metric-value" id="rescueGps">Oui</div><div class="status">Mémoire locale</div></article><article class="metric" style="--accent:#f6b94b"><div class="metric-head">Transmission</div><div class="metric-value" id="rescueTransmit">Non envoyée</div><div class="status">Simulation uniquement</div></article></div>
+  <div class="feature-grid">
+    <article class="feature-card"><h4>✚ État du dispositif d'urgence</h4><div class="device-status"><div class="device-icon">🛰️</div><div><strong>RescueLink / RL-2040</strong><small>Balise d'urgence conceptuelle</small></div><span class="feature-status">En veille</span></div><div class="data-row"><span>Dernière position mémorisée</span><b>Secteur Nord-Est</b></div><div class="data-row"><span>GPS</span><b style="color:var(--green)">Disponible (simulation)</b></div><div class="data-row"><span>Réseau mobile / Wi-Fi</span><b id="rescueNetwork">Non requis pour la mémoire locale</b></div><div class="data-row"><span>Satellite</span><b style="color:var(--gold)">Concept à prototyper</b></div><p>Une transmission réelle par satellite nécessite un module compatible, un abonnement et une couverture adaptée.</p></article>
+    <article class="feature-card"><h4>◉ Simulation d'une demande d'aide</h4><div class="feature-stat" id="rescueState">Prêt</div><p id="rescueMessage">Le système peut préparer un message de démonstration contenant l'identifiant de l'explorateur et la dernière position mémorisée.</p><div class="feature-actions"><button id="rescueSOS">Simuler un SOS</button><button class="secondary" id="rescueCancel">Annuler la simulation</button></div><div class="recommendation"><strong>Vérification avant alerte</strong><p id="rescueChecklist">✓ Dernière position disponible · ✓ Message préparé localement · ! Canal de transmission réel non configuré</p></div><div class="data-row"><span>Identifiant de balise</span><b>RL-2040-DEMO</b></div></article>
+  </div>
+</section>
+
+<section class="page" id="weather">
+  <div class="feature-hero"><div class="feature-symbol">☼</div><div><h3>DesertWeather AI — Analyse environnementale</h3><p>Surveillance simulée de la chaleur, du vent, de la poussière et des conditions météo.</p></div><div class="hero-right">ENVIRONNEMENT<b>WEATHER INTELLIGENCE</b></div></div>
+  <div class="metrics">
+    <article class="metric" style="--accent:#ff9b42"><div class="metric-head">Température</div><div class="metric-value" id="weatherTemp">43 <small>°C</small></div><div class="status">Élevée</div></article>
+    <article class="metric" style="--accent:#35b9f5"><div class="metric-head">Vent</div><div class="metric-value" id="weatherWind">18 <small>km/h</small></div><div class="status">Modéré</div></article>
+    <article class="metric" style="--accent:#f6b94b"><div class="metric-head">Poussière</div><div class="metric-value" id="weatherDust">Faible</div><div class="status">Surveillance active</div></article>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card"><h4>◉ Conditions complémentaires</h4><div class="data-row"><span>Indice UV simulé</span><b id="weatherUV">11 · Extrême</b></div><div class="data-row"><span>Humidité relative</span><b id="weatherHumidity">18 %</b></div><div class="data-row"><span>Visibilité</span><b id="weatherVisibility">Bonne · 8 km</b></div><div class="data-row"><span>Risque thermique</span><b id="weatherHeatRisk">Élevé</b></div><p>Ces indicateurs sont des données fictives. Pour une expédition réelle, consulter les bulletins météorologiques officiels.</p></article>
+    <article class="feature-card"><h4>◷ Tendance météo (simulation)</h4><div class="timeline"><div class="timeline-item"><i class="timeline-dot"></i><div><b>Maintenant</b><p id="forecastNow">43 °C · Vent 18 km/h</p></div><time>12:00</time></div><div class="timeline-item"><i class="timeline-dot"></i><div><b>Dans 2 heures</b><p id="forecastLater">45 °C · Vent 22 km/h</p></div><time>14:00</time></div><div class="timeline-item"><i class="timeline-dot"></i><div><b>Fin de journée</b><p id="forecastEvening">37 °C · Vent 16 km/h</p></div><time>18:00</time></div></div><div class="feature-actions"><button id="weatherRefresh">Actualiser le scénario</button></div></article>
+    <article class="feature-card"><h4>☼ Indice de vigilance environnementale</h4><div class="feature-stat" id="weatherRisk" style="color:var(--orange)">Élevé</div><div class="weather-band"><i class="weather-marker"></i></div><div class="data-row"><span>Conditions thermiques</span><b>Vigilance renforcée</b></div><div class="data-row"><span>Risque de poussière</span><b id="dustRisk">Faible</b></div><div class="data-row"><span>Source des données</span><b>Simulation locale</b></div></article>
+    <article class="feature-card"><h4>✧ Scénarios météo</h4><p>Tester les réactions de l'interface à un changement de conditions environnementales.</p><div class="feature-actions"><button id="weatherStorm">Simuler une tempête de sable</button><button class="secondary" id="weatherNormal">Retour aux conditions normales</button></div><div class="recommendation"><strong>Conseil de prudence</strong><p id="weatherAdvice">Consulter les prévisions fiables avant le départ. En cas de tempête, chercher un abri sûr et suivre les consignes locales.</p></div></article>
+  </div>
+</section>
+
+<section class="page" id="companion">
+  <div class="feature-hero"><div class="feature-symbol">🤖</div><div><h3>Desert Companion — Assistant robotique</h3><p>Robot d'accompagnement : autonomie énergétique, charge transportée, état des moteurs et liaison avec l'explorateur.</p></div><div class="hero-right">ROBOT D'ASSISTANCE<b>COMPANION UNIT · 2040</b></div></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="panel-title"><h4>🤖 Unité robotique</h4><span class="feature-status" id="robotBadge">● En veille</span></div><div class="robot-visual">🤖</div><div class="robot-mission-strip"><span>MISSION ACTUELLE</span><b id="robotMission">En attente</b></div><div class="feature-actions"><button id="robotToggle">Démarrer le compagnon</button><button class="secondary" id="robotReturn">Retour au mode veille</button></div></article>
+    <article class="feature-card"><h4>◉ Énergie et autonomie</h4><div class="robot-battery-head"><div><span class="mini-label">Niveau de batterie</span><div class="robot-battery-value" id="robotBattery">86 %</div></div><span class="feature-status" id="robotBatteryState">● Bonne autonomie</span></div><div class="progress"><span id="robotBatteryBar" style="width:86%"></span></div><div class="data-row"><span>Autonomie estimée</span><b id="robotRuntime">6 h 20</b></div><div class="data-row"><span>Recharge solaire</span><b id="robotSolar">+12 % / heure (estim.)</b></div><div class="data-row"><span>Température batterie</span><b id="robotTemp">32 °C</b></div><div class="feature-actions"><button id="robotRecharge">Simuler recharge solaire</button><button class="secondary" id="robotDrain">Simuler consommation</button></div></article>
+    <article class="feature-card"><h4>▤ État technique et charge transportée</h4><div class="data-row"><span>État général</span><b id="robotState" style="color:var(--green)">Opérationnel</b></div><div class="data-row"><span>Liaison SmartBag</span><b style="color:var(--green)">Connectée</b></div><div class="data-row"><span>Signal vers l'explorateur</span><b id="robotSignal">Excellent · 92 %</b></div><div class="data-row"><span>État des moteurs</span><b id="robotMotors">Normal</b></div><div class="load-meter"><div class="progress-heading"><span>Charge transportée</span><b id="robotLoadText">4,5 / 12 kg</b></div><div class="progress"><span id="robotLoadBar" style="width:37.5%"></span></div><small>Capacité maximale indicative : 12 kg</small></div><div class="feature-actions"><button class="secondary" id="robotLoad">Ajouter une charge (simulation)</button><button class="secondary" id="robotUnload">Retirer une charge</button></div></article>
+    <article class="feature-card"><h4>✧ Diagnostic de Desert AI</h4><div class="recommendation"><strong id="robotDiagnosisTitle">Système nominal</strong><p id="robotDiagnosis">Batterie, liaison et charge sont dans les plages de démonstration. Le robot peut accompagner l'explorateur.</p></div><div class="data-row"><span>Dernière vérification</span><b>À l'instant (simulation)</b></div><div class="data-row"><span>Mode de déplacement</span><b id="robotDriveMode">Autonome assisté</b></div></article>
+  </div>
+  <p class="chart-disclaimer">Prototype d'interface uniquement : les valeurs sont simulées. Un robot réel nécessiterait des capteurs, une batterie, une gestion de charge et des essais de sécurité.</p>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const headings={overview:["Centre de contrôle","Surveillance en temps réel de l'explorateur et de ses équipements"],health:["Santé de l'explorateur","Données biométriques simulées du SmartBand"],bag:["SmartBag","Ressources, énergie et capteurs embarqués"],gps:["GPS & PathMemory AI","Historique du trajet et guidage de retour"],ai:["Desert AI","Analyse des données et recommandations"],alerts:["Centre des alertes","Événements et notifications du système"],
+twin:["Digital Twin 2040","Représentation numérique de l'explorateur et de ses équipements"],
+ar:["Vision AR","Interface de navigation en réalité augmentée — concept"],
+hydration:["SmartHydration","Suivi intelligent des réserves d'eau"],
+clothing:["SmartClothing","Surveillance du confort thermique — concept"],
+rescue:["RescueLink","Centre de préparation aux situations d'urgence"],
+weather:["DesertWeather AI","Surveillance des conditions environnementales"],
+companion:["Desert Companion","Concept d'assistant robotique pour l'expédition"]};
+let offline=false,heat=false,alerts=[];
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+function addAlert(title,detail,type="warn"){alerts.unshift({title,detail,type,time:"À l’instant",critical:/critique|urgence|SOS|tempête/i.test(title+" "+detail)});renderAlerts()}
+function renderAlerts(){
+ const html=alerts.slice(0,8).map(a=>`<div class="alert"><span class="alert-icon">${a.type==="ok"?"●":"⚠"}</span><div><strong style="color:${a.type==="ok"?"var(--green)":"var(--orange)"}">${a.title}</strong><p>${a.detail}</p></div><time>${a.time}</time></div>`).join("");
+ $("alertList").innerHTML=html||"<p>Aucune alerte.</p>";
+ $("alertList2").innerHTML=html||"<p>Aucune alerte.</p>";
+ const rows=alerts.map(a=>`<tr data-type="${a.type}"><td>${a.title}</td><td>${a.detail}</td><td>${a.time}</td><td style="color:${a.type==="ok"?"var(--green)":"var(--orange)"}">${a.type==="ok"?"Information":"Attention"}</td></tr>`).join("");
+ if($("alertTable")) $("alertTable").innerHTML=rows||'<tr><td colspan="4">Aucun événement enregistré.</td></tr>';
+ if($("activeAlerts")) $("activeAlerts").textContent=alerts.filter(a=>a.type!=="ok").length; if($("alertStatus")) $("alertStatus").textContent=alerts.length?"Événements à consulter":"Aucune alerte active";
+}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("pageHeading").textContent=headings[id][0];$("pageSub").textContent=headings[id][1]}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function returnHome(){toast("PathMemory AI : parcours enregistré affiché. Vérifiez le terrain avant tout déplacement.");addAlert("Guidage de retour demandé","Consultation du parcours mémorisé","ok")}
+["returnBtn","returnBtn2"].forEach(id=>$(id).addEventListener("click",returnHome));
+function simulateHeat(){heat=true;$("outside").innerHTML='49 <small>°C</small>';$("heatStatus").textContent="Critique";$("safety").textContent="Vigilance requise ⚠";$("safety").style.color="var(--orange)";$("heroMessage").textContent="Température très élevée détectée — suivez les recommandations de sécurité";$("aiMessage").textContent="Température simulée très élevée. Recherchez un abri et demandez de l'aide si nécessaire.";$("aiMessage2").textContent=$("aiMessage").textContent;$("aiStatus").textContent="Risque détecté";$("aiStatus").className="pill";$("aiStatus").style.color="var(--red)";if($("riskScore")) $("riskScore").textContent="78%";
+ if($("riskTitle")) $("riskTitle").textContent="Vigilance élevée";
+ if($("riskText")) $("riskText").textContent="La température simulée est critique. Le système recommande une pause à l'ombre et une vérification des ressources.";
+ addAlert("Température critique","Température extérieure simulée : 49 °C");toast("Alerte : température critique simulée.");}
+function simulateSOS(){addAlert("SOS simulé","Demande d'assistance créée — aucune transmission réelle","warn");toast("Mode SOS de démonstration activé. Aucun appel réel n'est envoyé.");}
+function offlineMode(){offline=true;$("networkState").textContent="Mode hors ligne";$("networkState").className="pill";$("bt").textContent="● Local";$("lora").textContent="● En attente";$("sat").textContent="● Indisponible";$("sat").style.color="var(--orange)";$("heroMessage").textContent="Réseau indisponible — données conservées dans la mémoire locale";addAlert("Perte de connexion","Mode hors ligne activé, stockage local maintenu");toast("Mode hors ligne : les données restent enregistrées localement.");}
+function onlineMode(){offline=false;$("networkState").textContent="Réseaux actifs";$("networkState").className="pill green";$("bt").textContent="● Connecté";$("lora").textContent="● Connecté";$("sat").textContent="● Actif";$("sat").style.color="var(--green)";$("heroMessage").textContent="Connexion rétablie — synchronisation des données simulée";addAlert("Synchronisation réussie","Les données locales sont prêtes à être synchronisées","ok");toast("Connexion rétablie (simulation).");}
+$("heatBtn").onclick=simulateHeat;$("heatBtn2").onclick=simulateHeat;$("sosBtn").onclick=simulateSOS;$("sosBtn2").onclick=simulateSOS;$("offlineBtn").onclick=offlineMode;$("offlineBtn2").onclick=offlineMode;$("onlineBtn").onclick=onlineMode;$("allAlerts").onclick=()=>showPage("alerts");
+let water=65,battery=92,solar=78,distance=4.8,heart=82;
+let heartTarget=82;
+let heartHistory=[79,80,81,80,82,83,81,80,82,84,83,82,81,80,82,83,84,82,81,83,82,81,82,82];
+function drawHeartHistory(){
+ const line=$("heartLinePath"), area=$("heartAreaPath"), dot=$("heartLastDot");
+ if(!line||!area||!dot) return;
+ const minScale=60,maxScale=120,width=640,height=195;
+ const visibleHistory=heartHistory.slice(-heartRange);const pts=visibleHistory.map((v,i)=>({x:i*(width/(visibleHistory.length-1||1)),y:height-((v-minScale)/(maxScale-minScale))*height}));
+ const d=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ line.setAttribute("d",d);
+ area.setAttribute("d",d+" L"+width+" "+height+" L0 "+height+" Z");
+ const last=pts[pts.length-1];dot.setAttribute("cx",last.x);dot.setAttribute("cy",last.y);
+ const avg=visibleHistory.reduce((a,b)=>a+b,0)/visibleHistory.length;
+ $("heartChartCurrent").innerHTML=Math.round(heart)+" <small>BPM</small>";
+ $("heartAverage").textContent=Math.round(avg)+" BPM";
+ $("heartMinimum").textContent=Math.min(...visibleHistory)+" BPM";
+ $("heartMaximum").textContent=Math.max(...visibleHistory)+" BPM";
+ const delta=visibleHistory[visibleHistory.length-1]-visibleHistory[Math.max(0,visibleHistory.length-5)];
+ if($("heartUpdated")) $("heartUpdated").textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});const trend=$("heartTrend");
+ if(Math.abs(delta)<3){trend.textContent="● Stable";trend.style.color="var(--green)";}
+ else if(delta>0){trend.textContent="↗ En hausse";trend.style.color="var(--orange)";}
+ else{trend.textContent="↘ En baisse";trend.style.color="var(--cyan)";}
+}
+function tick(){if(!heat){heart+=Math.max(-1.4,Math.min(1.4,(heartTarget-heart)*.16+(Math.random()-.5)*1.1));heart=Math.max(68,Math.min(112,heart));$("heart").innerHTML=Math.round(heart)+' <small>BPM</small>';$("heart2").textContent=Math.round(heart)+" BPM";heartHistory.push(Math.round(heart));if(heartHistory.length>24)heartHistory.shift();drawHeartHistory();}water=Math.max(20,water-.04);battery=Math.max(30,battery-.02);solar=Math.max(50,Math.min(100,solar+(Math.random()-.48)*.6));if(gpsRecording) distance+=.002;
+$("water").innerHTML=Math.round(water)+' <small>%</small>';$("water2").textContent=Math.round(water)+" %";$("battery").innerHTML=Math.round(battery)+' <small>%</small>';$("battery2").textContent=Math.round(battery)+" %";$("solar").innerHTML=Math.round(solar)+' <small>%</small>';$("solar2").textContent=Math.round(solar)+" %";$("distance").textContent=distance.toFixed(1).replace(".",",")+" km";$("points").textContent=125+Math.floor((distance-4.8)*25);
+ if($("healthDistance")) $("healthDistance").textContent=distance.toFixed(1).replace(".",",")+" km";
+ if($("gpsDistance")) $("gpsDistance").textContent=distance.toFixed(1).replace(".",",")+" km";
+ if($("gpsPoints")) $("gpsPoints").textContent=125+Math.floor((distance-4.8)*25)+gpsExtraPoints; if($("gpsMemoryCount")) $("gpsMemoryCount").textContent=$("gpsPoints").textContent;
+ if($("waterLarge")) $("waterLarge").innerHTML=Math.round(water)+' <small>% restant</small>';
+ if($("waterBar")) $("waterBar").style.width=water+"%";
+ if($("batteryLabel")) $("batteryLabel").textContent=Math.round(battery)+" %";
+ if($("batteryBar")) $("batteryBar").style.width=battery+"%";
+ if($("solarLabel")) $("solarLabel").textContent=Math.round(solar)+" %";
+ if($("solarBar")) $("solarBar").style.width=solar+"%";
+ if($("bagTemp")) $("bagTemp").textContent=heat?"49 °C":"43 °C";
+ if($("skinLarge")) $("skinLarge").innerHTML=$("skin2").textContent.replace(" °C",' <small>°C</small>');
+ if(typeof syncFuturePanels==="function") syncFuturePanels();
+}
+function clock(){ $("clock").textContent=new Date().toLocaleString("fr-FR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+document.querySelectorAll(".filter-tabs button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".filter-tabs button").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");
+ const filter=btn.dataset.filter;
+ document.querySelectorAll("#alertTable tr").forEach(row=>{const critical=/critique|urgence|SOS|tempête/i.test(row.textContent);row.style.display=(filter==="all"||(filter==="critical"&&critical)||(filter==="warn"&&!critical&&row.textContent.toLowerCase().includes("température"))||(filter==="ok"&&row.textContent.toLowerCase().includes("synchronisation")))?"":"none";});
+}));
+
+// Modules de démonstration : GPS, alertes et météo enrichis.
+let gpsRecording=true,gpsExtraPoints=0,heartRange=24;
+if($("gpsRecord")) $("gpsRecord").onclick=()=>{gpsRecording=true;gpsExtraPoints++;$("gpsPoints").textContent=125+Math.floor((distance-4.8)*25)+gpsExtraPoints;$("gpsMemoryCount").textContent=$("gpsPoints").textContent;$("gpsRecordState").textContent="Nouveau point de démonstration ajouté à PathMemory.";$("gpsMemoryState").textContent="Enregistrement actif";toast("Point de parcours ajouté à la mémoire locale.");};
+if($("gpsPause")) $("gpsPause").onclick=()=>{gpsRecording=!gpsRecording;$("gpsPause").textContent=gpsRecording?"Mettre en pause":"Reprendre l’enregistrement";$("gpsMemoryState").textContent=gpsRecording?"Enregistrement actif":"Enregistrement en pause";$("gpsRecordState").textContent=gpsRecording?"PathMemory reprend l’enregistrement simulé.":"Enregistrement suspendu. Les points déjà mémorisés sont conservés.";};
+if($("gpsExport")) $("gpsExport").onclick=()=>{const summary=`DESERT GUARD 2040 — Résumé GPS\nDistance : ${$("gpsDistance").textContent}\nPoints mémorisés : ${$("gpsPoints").textContent}\nZone : Secteur Nord-Est\nDonnées fictives de démonstration.`;const blob=new Blob([summary],{type:"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="parcours_pathmemory_demo.txt";a.click();URL.revokeObjectURL(url);toast("Résumé du parcours exporté.");};
+if($("ackAlerts")) $("ackAlerts").onclick=()=>{alerts=[];renderAlerts();toast("Journal des alertes de démonstration marqué comme traité.");};
+// Interactions des modules futuristes : toutes les actions restent des simulations locales.
+let hydration=65, arEnabled=false, coolingEnabled=false, rescueActive=false, robotActive=false;
+function syncFuturePanels(){
+ const heartNow=$("heart")?$("heart").textContent.replace(" BPM",""):"82";
+ const skinNow=$("skin")?$("skin").textContent.replace(" °C",""):"36.5";
+ if($("twinHeart")) $("twinHeart").textContent=heartNow+" BPM";
+ if($("twinSkin")) $("twinSkin").textContent=skinNow.replace(".",",")+" °C";
+ if($("arTemp")) $("arTemp").textContent=heat?"49 °C":"43 °C";
+ if($("arWater")) $("arWater").textContent=Math.round(water)+" %";
+ if($("hydrationLevel")) $("hydrationLevel").innerHTML=Math.round(hydration)+' <small>%</small>';
+ if($("hydrationLitres")) $("hydrationLitres").innerHTML=(hydration*0.02).toFixed(1).replace(".",",")+' <small>L</small>';
+ if($("hydrationHours")) $("hydrationHours").innerHTML=(hydration/15).toFixed(1).replace(".",",")+' <small>h</small>';
+ if($("hydrationBig")) $("hydrationBig").innerHTML=Math.round(hydration)+' <small>% disponible</small>';
+ if($("hydrationBar")) $("hydrationBar").style.width=hydration+"%";
+ if($("hydrationAdvice")) $("hydrationAdvice").textContent=hydration<25?"Réserve basse dans cette simulation : vérifiez vos ressources et planifiez une solution de réapprovisionnement.":"La réserve est suffisante dans ce scénario. Continuez à surveiller son évolution.";
+}
+if($("twinRefresh")) $("twinRefresh").onclick=()=>{syncFuturePanels();toast("Jumeau numérique actualisé avec les dernières données simulées.");};
+if($("twinAlert")) $("twinAlert").onclick=()=>{addAlert("Anomalie du jumeau numérique","Une variation de capteur a été simulée.");toast("Anomalie de démonstration détectée.");};
+let arBattery=78, arOfflineMode=false, arStep=0, robotCharge=86, robotLoadKg=4.5;
+function updateARPanel(){
+ if(!$("arBatteryText")) return;
+ $("arBatteryText").textContent=arBattery+" %";$("arBatteryBar").style.width=arBattery+"%";
+ $("arDeviceState").textContent=arBattery<15?"Batterie faible":(arEnabled?"Actif":"Opérationnel");
+ $("arDeviceState").style.color=arBattery<15?"var(--red)":"var(--green)";
+ $("arGpsState").textContent=arOfflineMode?"GPS actif · Hors ligne":"Signal disponible";
+ $("arPathStatus").textContent=arOfflineMode?"PATHMEMORY · MODE HORS LIGNE":"PATHMEMORY · SYNCHRONISÉ";
+ $("arStatus").textContent=arEnabled?"● Affichage actif":"● En veille";
+ $("arStatus").style.color=arEnabled?"var(--green)":"var(--muted)";
+ $("arMiniInfo").textContent=($("arTemp")?.textContent||"43 °C")+" · Eau "+($("arWater")?.textContent||"65 %");
+ $("arAdviceTitle").textContent=arBattery<15?"Batterie bientôt épuisée":"Assistance contextuelle";
+ $("arAdvice").textContent=arBattery<15?"La batterie de la visière est faible. Activez le mode économie et gardez le parcours téléchargé.":(arOfflineMode?"Le guidage utilise les données de PathMemory enregistrées localement.":"Le guidage est prêt. Les indications de navigation et les alertes sont affichées dans la visière.");
+}
+if($("arToggle")) $("arToggle").onclick=()=>{arEnabled=!arEnabled;$("arToggle").textContent=arEnabled?"Désactiver la vision AR":"Activer la vision AR";if(arEnabled) arBattery=Math.max(0,arBattery-1);updateARPanel();toast(arEnabled?"Affichage AR activé (simulation).":"Affichage AR désactivé.");};
+if($("arNext")) $("arNext").onclick=()=>{const steps=[["↗","PROCHAIN POINT · 1,2 km"],["→","POINT DE REPÈRE · 850 m"],["↖","RETOUR AU PARCOURS · 600 m"]];arStep=(arStep+1)%steps.length;$("arArrow").textContent=steps[arStep][0];$("arDirection").textContent=steps[arStep][1];updateARPanel();toast("Indication de navigation modifiée.");};
+if($("arOffline")) $("arOffline").onclick=()=>{arOfflineMode=!arOfflineMode;$("arOffline").textContent=arOfflineMode?"Quitter le mode hors ligne":"Mode hors ligne";updateARPanel();toast(arOfflineMode?"PathMemory local activé.":"Synchronisation simulée rétablie.");};
+if($("arRecharge")) $("arRecharge").onclick=()=>{arBattery=Math.min(100,arBattery+15);updateARPanel();toast("Recharge de la visière simulée : +15 %.");};
+if($("hydrationUse")) $("hydrationUse").onclick=()=>{hydration=Math.max(0,hydration-8);syncFuturePanels();if(hydration<25)addAlert("Réserve d'eau basse","La réserve simulée est passée sous le seuil de vigilance.");toast("Consommation d'eau simulée.");};
+if($("hydrationFill")) $("hydrationFill").onclick=()=>{hydration=100;syncFuturePanels();toast("Réserve réinitialisée à 100 % (simulation).");};
+if($("coolingToggle")) $("coolingToggle").onclick=()=>{coolingEnabled=!coolingEnabled;$("coolingMode").textContent=coolingEnabled?"Confort activé":"Veille";$("coolingMode").style.color=coolingEnabled?"var(--green)":"var(--cyan)";$("comfortIndex").textContent=coolingEnabled?"Confort simulé":"Modéré";$("coolingToggle").textContent=coolingEnabled?"Désactiver le mode confort":"Activer le mode confort";toast("Mode textile conceptuel mis à jour.");};
+if($("rescueSOS")) $("rescueSOS").onclick=()=>{rescueActive=true;if($("rescueBeacon")) $("rescueBeacon").textContent="SOS prêt";if($("rescueTransmit")) $("rescueTransmit").textContent="Préparé";$("rescueState").textContent="SOS préparé";$("rescueState").style.color="var(--orange)";$("rescueMessage").textContent="Message de démonstration préparé avec la dernière position mémorisée : secteur Nord-Est. Aucune transmission réelle.";addAlert("RescueLink : SOS simulé","Demande d'assistance préparée localement — aucune transmission réelle.");toast("SOS de démonstration préparé.");};
+if($("rescueCancel")) $("rescueCancel").onclick=()=>{rescueActive=false;if($("rescueBeacon")) $("rescueBeacon").textContent="Prête";if($("rescueTransmit")) $("rescueTransmit").textContent="Non envoyée";$("rescueState").textContent="Prêt";$("rescueState").style.color="var(--text)";$("rescueMessage").textContent="Aucune demande active. La dernière position reste mémorisée dans cette simulation.";toast("Simulation SOS annulée.");};
+if($("weatherStorm")) $("weatherStorm").onclick=()=>{$("weatherTemp").innerHTML="47 <small>°C</small>";if($("weatherUV")) $("weatherUV").textContent="12 · Extrême";if($("weatherHumidity")) $("weatherHumidity").textContent="12 %";if($("weatherVisibility")) $("weatherVisibility").textContent="Réduite · 1 km";if($("weatherHeatRisk")) $("weatherHeatRisk").textContent="Critique";$("weatherWind").innerHTML="58 <small>km/h</small>";$("weatherDust").textContent="Élevée";$("weatherRisk").textContent="Critique";$("weatherRisk").style.color="var(--red)";$("dustRisk").textContent="Élevé";$("weatherAdvice").textContent="Tempête simulée : interrompre l'itinéraire et rechercher un abri adapté. Vérifier les alertes météo officielles.";addAlert("Tempête de sable simulée","Vent et poussière élevés dans le scénario de démonstration.");toast("Scénario de tempête activé.");};
+if($("weatherNormal")) $("weatherNormal").onclick=()=>{if($("weatherUV")) $("weatherUV").textContent="11 · Extrême";if($("weatherHumidity")) $("weatherHumidity").textContent="18 %";if($("weatherVisibility")) $("weatherVisibility").textContent="Bonne · 8 km";if($("weatherHeatRisk")) $("weatherHeatRisk").textContent="Élevé";$("weatherTemp").innerHTML="43 <small>°C</small>";$("weatherWind").innerHTML="18 <small>km/h</small>";$("weatherDust").textContent="Faible";$("weatherRisk").textContent="Élevé";$("weatherRisk").style.color="var(--orange)";$("dustRisk").textContent="Faible";$("weatherAdvice").textContent="Consulter les prévisions fiables avant le départ. En cas de tempête, chercher un abri sûr et suivre les consignes locales.";toast("Conditions météo normales restaurées (simulation).");};
+document.querySelectorAll("#heartRanges button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("#heartRanges button").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");heartRange=Number(btn.dataset.range);drawHeartHistory();}));
+if($("weatherRefresh")) $("weatherRefresh").onclick=()=>{const t=42+Math.floor(Math.random()*5),w=15+Math.floor(Math.random()*15);$("weatherTemp").innerHTML=t+' <small>°C</small>';$("weatherWind").innerHTML=w+' <small>km/h</small>';$("forecastNow").textContent=t+' °C · Vent '+w+' km/h';$("forecastLater").textContent=(t+2)+' °C · Vent '+(w+4)+' km/h';$("forecastEvening").textContent=(t-6)+' °C · Vent '+Math.max(8,w-3)+' km/h';$("weatherAdvice").textContent=t>=45?"Chaleur très élevée dans ce scénario : éviter les efforts et consulter les consignes météo officielles.":"Conditions simulées actualisées. Continuer à surveiller la chaleur, le vent et la visibilité.";toast("Scénario météo actualisé (données fictives).");};
+function updateRobotPanel(){
+ if(!$("robotBatteryBar")) return;
+ $("robotBattery").textContent=robotCharge+" %";$("robotBatteryBar").style.width=robotCharge+"%";
+ $("robotRuntime").textContent=Math.floor(robotCharge/100*7)+" h "+String(Math.round((robotCharge/100*7%1)*60)).padStart(2,"0");
+ $("robotLoadText").textContent=robotLoadKg.toFixed(1).replace(".",",")+" / 12 kg";$("robotLoadBar").style.width=(robotLoadKg/12*100)+"%";
+ $("robotBatteryState").textContent=robotCharge<20?"● Batterie faible":robotCharge<45?"● Autonomie limitée":"● Bonne autonomie";
+ $("robotBatteryState").style.color=robotCharge<20?"var(--red)":robotCharge<45?"var(--orange)":"var(--green)";
+ $("robotState").textContent=robotCharge<10?"Recharge nécessaire":(robotActive?"En mission":"Opérationnel");
+ $("robotState").style.color=robotCharge<10?"var(--red)":"var(--green)";
+ $("robotBadge").textContent=robotActive?"● En mission":"● En veille";
+ $("robotMission").textContent=robotActive?"Accompagnement de l'explorateur":"En attente";
+ $("robotMotors").textContent=robotCharge<10?"Arrêt préventif":"Normal";
+ $("robotDriveMode").textContent=robotActive?"Suivi de l'explorateur":"Autonome en veille";
+ $("robotDiagnosisTitle").textContent=robotCharge<20?"Énergie à surveiller":robotLoadKg>10?"Charge proche de la limite":"Système nominal";
+ $("robotDiagnosis").textContent=robotCharge<20?"La batterie est faible. Prévoir une recharge avant de poursuivre la mission.":robotLoadKg>10?"Le robot approche de sa charge maximale. Éviter d'ajouter du matériel.":"Batterie, liaison et charge sont dans les plages de démonstration. Le robot peut accompagner l'explorateur.";
+}
+if($("robotToggle")) $("robotToggle").onclick=()=>{if(robotCharge<10){toast("Batterie trop faible dans cette simulation.");return;}robotActive=true;$("robotToggle").textContent="Arrêter le compagnon";updateRobotPanel();toast("Compagnon activé : mission d'accompagnement simulée.");};
+if($("robotReturn")) $("robotReturn").onclick=()=>{robotActive=false;$("robotToggle").textContent="Démarrer le compagnon";updateRobotPanel();toast("Compagnon remis en veille.");};
+if($("robotRecharge")) $("robotRecharge").onclick=()=>{robotCharge=Math.min(100,robotCharge+18);updateRobotPanel();toast("Recharge solaire simulée : +18 %.");};
+if($("robotDrain")) $("robotDrain").onclick=()=>{robotCharge=Math.max(0,robotCharge-12);updateRobotPanel();toast("Consommation énergétique simulée : -12 %.");};
+if($("robotLoad")) $("robotLoad").onclick=()=>{robotLoadKg=Math.min(12,robotLoadKg+1.5);updateRobotPanel();toast("Charge ajoutée au robot (simulation).");};
+if($("robotUnload")) $("robotUnload").onclick=()=>{robotLoadKg=Math.max(0,robotLoadKg-1.5);updateRobotPanel();toast("Charge retirée du robot (simulation).");};
+updateARPanel();updateRobotPanel();
+
+syncFuturePanels();
+
+if($("heartWalkBtn")) $("heartWalkBtn").onclick=()=>{heartTarget=96;$("heartScenarioLabel").textContent="Scénario : marche active (simulation)";toast("Scénario de marche activé : évolution progressive simulée.");};
+if($("heartRestBtn")) $("heartRestBtn").onclick=()=>{heartTarget=78;$("heartScenarioLabel").textContent="Scénario : repos (simulation)";toast("Scénario de repos activé : évolution progressive simulée.");};
+drawHeartHistory();
+
+clock();setInterval(clock,1000);setInterval(tick,2500);renderAlerts();
+</script>
+</body>
+</html>
