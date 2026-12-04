@@ -163,3 +163,14 @@
   .hud-actions{width:100%}
   .hud-corner{width:22px;height:22px}
 }
+
+/* Desert explorer: realistic materials, thin dark outlines; devices glow gold when pointed at */
+.hud-explorer .hud-part,.hud-explorer .hud-body{stroke:#1c140b;stroke-width:1.1;stroke-opacity:.75}
+.hud-explorer .hud-part.hot{stroke:#ffd078;stroke-width:1.6;stroke-opacity:1}
+.hud-strap{fill:none;stroke:#f6b94b!important;stroke-width:2!important;stroke-opacity:.7!important}
+.hud-zip{fill:none;stroke:#f6b94b!important;stroke-width:1.4!important;stroke-dasharray:2 2}
+.hud-tube{fill:none;stroke:var(--cy)!important;stroke-width:2.2!important;stroke-opacity:.9!important}
+.hud-ecg{fill:none;stroke:#07101f!important;stroke-width:1!important}
+.hud-crease,.hud-face{fill:none;stroke:#2a1d10!important;stroke-width:1!important;stroke-opacity:.5!important}
+.hud-sole{fill:none;stroke:#1a0f06!important;stroke-width:2.4!important;stroke-opacity:.9!important}
+.hud-weave{fill:none;stroke:#8a3b2a!important;stroke-width:1!important;stroke-opacity:.55!important;stroke-dasharray:3 2}
