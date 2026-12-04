@@ -8,6 +8,13 @@ export function watchErrors(page: Page) {
   return errors;
 }
 
+/** From the landing page (site root), enter the control centre. */
+export async function enterDashboard(page: Page) {
+  await expect(page.getByTestId("landing")).toBeVisible();
+  await page.getByTestId("landing").getByRole("button", { name: "Entrer dans le centre de contrôle" }).first().click();
+  await expect(page.locator("#pageHeading")).toHaveText("Centre de contrôle");
+}
+
 export async function openPage(page: Page, id: string) {
   await page.click(`.nav button[data-page="${id}"]`);
   await expect(page.locator(`section#${id}`)).toBeVisible();

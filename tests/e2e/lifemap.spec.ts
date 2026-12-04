@@ -31,7 +31,7 @@ test("LifeMap: add offline, sync, confirm by another explorer, guards, report, f
 
   // Reload while offline: the service worker serves the app and the record is still there
   await pa.reload();
-  await expect(pa.locator("section#lifemap")).toBeVisible();
+  await expect(pa.locator("section#gps #gps-lifemap")).toBeVisible();
   await expect(pa.getByTestId("res-list")).toContainText("Puits E2E");
 
   // Back online → synced

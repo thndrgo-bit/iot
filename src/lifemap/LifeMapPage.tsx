@@ -4,8 +4,7 @@ import { db } from "../shared/db";
 import { useGps, startGps } from "../shared/gps/gps";
 import { useDemo } from "../shared/demo";
 import { haversine, formatDistance } from "../shared/geo";
-import { FeatureHero, Metric } from "../legacy/common";
-import { StatusPills, DemoBanner, DemoToggle } from "../shared/ui";
+import { Metric } from "../legacy/common";
 import { go } from "../app/nav";
 import { navigateTo } from "../explore/exploreStore";
 import { CATEGORIES, CATEGORY_KEYS, TRUST, POTABILITY_NOTICE } from "./categories";
@@ -14,7 +13,8 @@ import { ResourceDetails, TrustChip } from "./ResourceDetails";
 import { AddResourceForm } from "./AddResourceForm";
 import type { Category, Resource, TrustStatus } from "../shared/types";
 
-export default function LifeMapPage() {
+/** LifeMap: collaborative resource map. Lives in the GPS & PathMemory AI page, below Explore. */
+export function LifeMapModule() {
   const gps = useGps(), demo = useDemo();
   useEffect(() => { startGps(); }, []);
   const all = useLiveQuery(() => db.resources.toArray(), []) ?? [];
@@ -49,10 +49,7 @@ export default function LifeMapPage() {
   const onSelect = useCallback((id: string) => { setSelectedId(id); setForm(null); setPicking(false); }, []);
 
   return (
-    <section className="page active" id="lifemap">
-      <FeatureHero icon="✦" title="LifeMap — Ressources vitales du désert" sub="Carte collaborative des points d'eau, abris, secours, ravitaillements et dangers. Consultable et modifiable hors ligne." rightLabel="CARTE COLLABORATIVE" rightValue={`${counts.total} RESSOURCES`} extra={<DemoToggle />} />
-      <DemoBanner />
-      <StatusPills />
+    <>
 
       <div className="metrics">
         <Metric accent="#C6AB80" head="Ressources connues" icon="✦" value={counts.total} status="Disponibles hors ligne" />
@@ -116,6 +113,6 @@ export default function LifeMapPage() {
           </article>
         </div>
       </div>
-    </section>
+    </>
   );
 }

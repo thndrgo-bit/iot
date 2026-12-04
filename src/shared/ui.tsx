@@ -68,6 +68,15 @@ export function DemoBanner() {
 
 export const coord = formatCoord;
 
+/** Real connectivity (not the legacy simulation): online / offline / items waiting to sync. */
+export function OnlineBadge() {
+  const c = useConnectivity();
+  const online = c.browserOnline && !c.forcedOffline;
+  const color = online ? "var(--green)" : "var(--orange)";
+  const text = online ? "Système en ligne" : "Hors ligne";
+  return <span className="online" style={{ color }} data-testid="online-badge"><i className="dot"></i> {text}{c.pending ? ` · ${c.pending} en attente` : ""}</span>;
+}
+
 export function Modal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   return <div className="dg-modal-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="detail-card dg-modal" role="dialog">{children}</div></div>;

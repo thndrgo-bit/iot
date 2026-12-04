@@ -5,8 +5,8 @@ import { config } from "../shared/config";
 import { useGps, setGpsMode, startGps } from "../shared/gps/gps";
 import { useDemo } from "../shared/demo";
 import { formatDistance, formatDuration, formatCoord } from "../shared/geo";
-import { FeatureHero, Metric } from "../legacy/common";
-import { StatusPills, DemoBanner, DemoToggle, useNow } from "../shared/ui";
+import { Metric } from "../legacy/common";
+import { useNow } from "../shared/ui";
 import { toast } from "../shared/toast";
 import { useRecorder, getPoints } from "./expeditionService";
 import { useExplore, exploreStore, exitTrailBack, persistTrail } from "./exploreStore";
@@ -17,7 +17,8 @@ import { TrailBackPanel, DirectionDial, BearingText } from "./TrailBackPanel";
 import { ExpeditionHistory, STATUS_LABEL } from "./ExpeditionHistory";
 import type { RoutePoint } from "../shared/types";
 
-export default function ExplorePage() {
+/** Explore: expedition recording and TrailBack. Lives in the GPS & PathMemory AI page. */
+export function ExploreModule() {
   const gps = useGps(), demo = useDemo(), rec = useRecorder(), ex = useExplore();
   useEffect(() => { startGps(); }, []);
   const now = useNow();
@@ -47,11 +48,7 @@ export default function ExplorePage() {
   const lastPoints = useMemo(() => points.slice(-60).reverse(), [points]);
 
   return (
-    <section className="page active" id="explore">
-      <FeatureHero icon="⚑" title="Explore — Expédition & TrailBack" sub="Enregistrez votre trajet hors ligne et retrouvez votre point de départ. Le GPS fonctionne sans Internet." rightLabel="EXPÉDITION" rightValue={active ? STATUS_LABEL[active.status][0].toUpperCase() : "PRÊTE"} extra={<DemoToggle />} />
-      <DemoBanner />
-      <StatusPills />
-
+    <>
       <div className="metrics">
         <Metric accent="#C6AB80" head="Distance parcourue" icon="⚑" value={formatDistance(shown?.totalDistance ?? 0)} status={shown ? shown.name : "Aucune expédition"} />
         <Metric accent="#f6b94b" head="Durée" icon="◷" value={shown ? formatDuration(duration) : "—"} status={shown ? STATUS_LABEL[shown.status][0] : "En attente"} />
@@ -117,6 +114,6 @@ export default function ExplorePage() {
       )}
 
       <ExpeditionHistory onInspect={id => { exploreStore.state.view = "inspect"; exploreStore.state.inspectId = id; exploreStore.state.follow = false; exploreStore.emit(); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-    </section>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./app/App";
 import "./styles/desertguard.css";
 import "./styles/modules.css";
+import "./styles/landing.css";
 import { startSimulation } from "./legacy/sim";
 import { startConnectivity } from "./shared/connectivity";
 import { startSync } from "./shared/sync";

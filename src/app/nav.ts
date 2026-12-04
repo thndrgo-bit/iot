@@ -2,7 +2,7 @@ import { createStore, useStore } from "../shared/store";
 
 export const NAV = [
   ["overview", "⌂", "Aperçu"], ["health", "♡", "Santé de l'explorateur"], ["bag", "▣", "SmartBag"],
-  ["gps", "⌖", "GPS & PathMemory"], ["explore", "⚑", "Explore"], ["lifemap", "✦", "LifeMap"],
+  ["gps", "⌖", "GPS & PathMemory"],
   ["ai", "✧", "Desert AI"], ["alerts", "♟", "Alertes"], ["twin", "◉", "Digital Twin 3D"], ["ar", "⌖", "Vision AR"],
   ["hydration", "💧", "SmartHydration"], ["clothing", "♧", "SmartClothing"], ["rescue", "✚", "RescueLink"],
   ["weather", "☼", "DesertWeather"], ["companion", "🤖", "Desert Companion"]
@@ -14,8 +14,6 @@ export const HEADINGS: Record<PageId, [string, string]> = {
   health: ["Santé de l'explorateur", "Données biométriques simulées du SmartBand"],
   bag: ["SmartBag", "Ressources, énergie et capteurs embarqués"],
   gps: ["GPS & PathMemory AI", "Historique du trajet et guidage de retour"],
-  explore: ["Explore", "Suivi d'expédition hors ligne et retour TrailBack"],
-  lifemap: ["LifeMap", "Carte collaborative des ressources vitales du désert"],
   ai: ["Desert AI", "Analyse des données et recommandations"],
   alerts: ["Centre des alertes", "Événements et notifications du système"],
   twin: ["Digital Twin 2040", "Représentation numérique de l'explorateur et de ses équipements"],
@@ -27,18 +25,36 @@ export const HEADINGS: Record<PageId, [string, string]> = {
   companion: ["Desert Companion", "Concept d'assistant robotique pour l'expédition"]
 };
 
-const fromHash = (): PageId => {
-  const id = location.hash.replace(/^#\/?/, "") as PageId;
-  return id in HEADINGS ? id : "overview";
+/** Explore and LifeMap live inside GPS & PathMemory AI; their links (#/explore, #/lifemap) jump to that section. */
+const SECTIONS: Record<string, string> = { explore: "gps-explore", lifemap: "gps-lifemap" };
+
+/** The site root (no hash, `#` or `#/`) is the landing page; any page or section link opens the dashboard. */
+const fromHash = (): { page: PageId; section: string | null; landing: boolean } => {
+  const id = location.hash.replace(/^#\/?/, "");
+  if (!id) return { page: "overview", section: null, landing: true };
+  if (id in SECTIONS) return { page: "gps", section: SECTIONS[id], landing: false };
+  return { page: id in HEADINGS ? id as PageId : "overview", section: null, landing: false };
 };
 
-// Hash-based page state (#/explore) so a reload stays on the same page — no router dependency.
-export const navStore = createStore({ page: fromHash() });
+// Hash-based page state (#/gps) so a reload stays on the same page — no router dependency.
+// `section` asks the page to scroll to one of its parts; `seq` re-triggers it for repeat requests.
+export const navStore = createStore({ ...fromHash(), seq: 0 });
 export const useNav = () => useStore(navStore);
 export function go(page: string) {
-  if (!(page in HEADINGS)) return;
-  navStore.state.page = page as PageId; navStore.emit();
-  if (location.hash !== "#/" + page) history.replaceState(null, "", "#/" + page);
+  const section = SECTIONS[page] ?? null;
+  const target = section ? "gps" : page;
+  if (!(target in HEADINGS)) return;
+  const fromLanding = navStore.state.landing;
+  Object.assign(navStore.state, { page: target as PageId, section, landing: false, seq: navStore.state.seq + 1 }); navStore.emit();
+  // Leaving the landing page adds a history entry, so the browser's Back button returns to it.
+  if (location.hash !== "#/" + page) history[fromLanding ? "pushState" : "replaceState"](null, "", "#/" + page);
+  if (!section) window.scrollTo({ top: 0 });
+}
+export function goLanding() {
+  Object.assign(navStore.state, { landing: true, section: null, seq: navStore.state.seq + 1 }); navStore.emit();
+  history.pushState(null, "", "#/");
   window.scrollTo({ top: 0 });
 }
-window.addEventListener("hashchange", () => { navStore.state.page = fromHash(); navStore.emit(); });
+const sync = () => { Object.assign(navStore.state, fromHash(), { seq: navStore.state.seq + 1 }); navStore.emit(); };
+window.addEventListener("hashchange", sync);
+window.addEventListener("popstate", sync);
